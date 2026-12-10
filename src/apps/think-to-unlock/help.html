@@ -1,0 +1,61 @@
+<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow">ThinkToUnlock</p>
+    <h1 class="h-xl">Help &amp; How to Use</h1>
+    <p class="lede">Setup, earning screen time with brain games, parental protection, and support.</p>
+  </div>
+</section>
+
+<div class="page-body">
+  <div class="container narrow stack">
+    <section class="card prose" aria-labelledby="how">
+      <h2 id="how">How ThinkToUnlock works</h2>
+      <ol>
+        <li><b>Complete Setup:</b> Grant Usage Access, Display Over Apps, Device Admin (Uninstall Protection), Accessibility Tamper Guard, and Notifications.</li>
+        <li><b>Set your Parent PIN:</b> Choose a parent password, save your Recovery Key offline, and optionally set a Backup Security Question or Fingerprint Unlock.</li>
+        <li><b>Pick locked apps:</b> Open <b>Manage</b> with your Parent PIN and choose which apps need earned minutes before opening. Emergency and calling apps are always kept unlocked.</li>
+        <li><b>Earn time through brain games:</b> Solve any of the 16 offline games (<b>+1 min</b> Easy, <b>+3 min</b> Medium, <b>+5 min</b> Hard) to add time to the Time Wallet.</li>
+        <li><b>Deposit &amp; play:</b> Transfer minutes from the Wallet to an app. A permanent reminder notifies you <b>1 minute</b> before the timer locks the app again.</li>
+      </ol>
+    </section>
+
+    <section class="card prose faq" aria-labelledby="faq">
+      <h2 id="faq">Common questions</h2>
+
+      <details>
+        <summary>Why is Accessibility Service required?</summary>
+        <div><p>ThinkToUnlock uses Android's AccessibilityService API only to detect which app package opens on screen so locked apps lock instantly and unauthorized changes to App Info or Uninstall settings are blocked. Screen text, passwords, and messages are never read (<code>canRetrieveWindowContent</code> is disabled).</p></div>
+      </details>
+
+      <details>
+        <summary>Can emergency or phone calls be locked?</summary>
+        <div><p>No. Phone dialers, emergency services, and telecom apps are permanently excluded at both the rule engine and native blocker level.</p></div>
+      </details>
+
+      <details>
+        <summary>What happens if I forget my Parent PIN?</summary>
+        <div><p>You can unlock immediately using your saved Recovery Key or Backup Security Question, or start the configurable non-destructive Emergency Password Reset timer (24 hours to 7 days). All locked apps and rules stay intact while resetting only the PIN.</p></div>
+      </details>
+
+      <details>
+        <summary>How do I allow Restricted Settings when installing outside Google Play?</summary>
+        <div><p>If testing an APK directly from a browser on Android 13–15, open phone <b>Settings → Apps → ThinkToUnlock → ⋮ (top right) → Allow restricted settings</b>, then return to Setup ThinkToUnlock to enable Accessibility Guard.</p></div>
+      </details>
+
+      <details>
+        <summary>What does Pro include?</summary>
+        <div><p>A single one-time purchase unlocks Daily Time Top-Up, Minimum Daily Challenge Quota, Strict Focus schedules, Custom Pass Rates (5%–100%), Weekly Weekend Bonuses, and removes all banner ads.</p></div>
+      </details>
+
+      <details>
+        <summary>Are there any video ads?</summary>
+        <div><p>No. ThinkToUnlock has zero video ads, zero rewarded ads, and zero pop-up interstitials anywhere in the app. Non-Pro screens show only lightweight non-personalized banner ads.</p></div>
+      </details>
+
+      <details>
+        <summary>Need more help?</summary>
+        <div><p>Write to <a href="mailto:support@theramlakhan.com?subject=ThinkToUnlock%20Help">support@theramlakhan.com</a>.</p></div>
+      </details>
+    </section>
+  </div>
+</div>

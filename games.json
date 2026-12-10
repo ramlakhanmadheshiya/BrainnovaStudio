@@ -165,5 +165,33 @@
         "snugfit"
       ]
     }
+  ],
+  "apps": [
+    {
+      "slug": "think-to-unlock",
+      "name": "ThinkToUnlock",
+      "tagline": "Earn screen time with brain games.",
+      "blurb": "An offline parental app blocker where focus is earned through brainpower. Pick apps to lock behind a salted Parent PIN, and let kids solve 16 offline math, logic, memory, word, and pattern challenges to earn Time Wallet minutes—with zero video ads and mandatory uninstall protection.",
+      "hint": "Lock apps with Parent PIN. Solve 16 offline brain challenges to earn minutes.",
+      "package": "com.ramlakhan0001.frontend",
+      "status": "closed-testing",
+      "apk_url": "https://theramlakhan.com/testsapp/thinktounlock/ThinkToUnlock-1.0.0.apk",
+      "dates": {
+        "started": "2026-12-08",
+        "testing": "2026-12-10",
+        "published": null
+      },
+      "colors": {
+        "bg": "#241614",
+        "accent": "#FF5A36",
+        "glow": "#FFB8A6"
+      },
+      "facts": [
+        "16 brain games",
+        "100% offline",
+        "Zero video ads"
+      ],
+      "shots": []
+    }
   ]
 }

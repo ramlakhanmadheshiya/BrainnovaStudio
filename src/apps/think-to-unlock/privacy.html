@@ -1,0 +1,48 @@
+<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow">ThinkToUnlock</p>
+    <h1 class="h-xl">Privacy Policy</h1>
+    <p class="lede">Effective 10 December 2026</p>
+  </div>
+</section>
+
+<div class="page-body">
+  <div class="container narrow stack">
+    <section class="card prose inverse" aria-labelledby="summary">
+      <h2 id="summary">The short version</h2>
+      <ul>
+        <li>No account, no cloud server, no telemetry, and no analytics SDK.</li>
+        <li>Your locked app list, timers, challenge history, and salted SHA-256 PIN hashes stay solely on your device.</li>
+        <li>AccessibilityService only detects active app package transitions to enforce app locks and anti-tamper rules—it never reads screen text, notifications, or passwords.</li>
+        <li>Non-Pro builds show non-personalized banner ads only via Google AdMob. Zero video ads are used.</li>
+        <li>Pro upgrades and voluntary Support purchases are processed securely by Google Play Billing.</li>
+      </ul>
+    </section>
+
+    <section class="card prose" aria-labelledby="who">
+      <h2 id="who">Developer</h2>
+      <p>ThinkToUnlock is built by Ramlakhan Madheshiya (<a href="https://theramlakhan.com">theramlakhan.com</a>) under Brainnova Studio. Questions? Email <a href="mailto:support@theramlakhan.com?subject=ThinkToUnlock%20Privacy">support@theramlakhan.com</a>.</p>
+    </section>
+
+    <section class="card prose" aria-labelledby="permissions">
+      <h2 id="permissions">Android permissions &amp; on-device storage</h2>
+      <ul>
+        <li><b>Usage Access (<code>PACKAGE_USAGE_STATS</code>):</b> Measures foreground usage seconds on locked apps and triggers a 1-minute warning notification before locking.</li>
+        <li><b>Display Over Apps (<code>SYSTEM_ALERT_WINDOW</code>):</b> Displays the native lock shield overlay when screen time expires.</li>
+        <li><b>Accessibility Service (<code>BIND_ACCESSIBILITY_SERVICE</code>):</b> Used exclusively for instant package-switch detection and blocking unauthorized access to ThinkToUnlock's App Info, permissions, Device Admin, and Package Installer screens. <code>canRetrieveWindowContent</code> is set to <code>false</code>.</li>
+        <li><b>Device Administrator (<code>BIND_DEVICE_ADMIN</code>):</b> Prevents child/unauthorized uninstallation of ThinkToUnlock without parent approval.</li>
+        <li><b>Query All Packages (<code>QUERY_ALL_PACKAGES</code>):</b> Lists installed launchable apps locally on the device so parents can pick which apps to lock. This app list never leaves the phone.</li>
+      </ul>
+    </section>
+
+    <section class="card prose" aria-labelledby="ads">
+      <h2 id="ads">Advertising (Banner Ads Only)</h2>
+      <p>ThinkToUnlock displays lightweight, non-personalized banner ads via Google AdMob (<code>requestNonPersonalizedAdsOnly = true</code>) for non-Pro users. There are <b>no video ads, no rewarded video ads, and no interstitial ads</b> anywhere in the app. Google's handling of technical ad requests is covered by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Unlocking ThinkToUnlock Pro removes all banner ads permanently.</p>
+    </section>
+
+    <section class="card prose" aria-labelledby="purchases">
+      <h2 id="purchases">Purchases &amp; Support (Google Play)</h2>
+      <p>One-time Pro purchases and optional Support contributions are processed through <b>Google Play Billing</b>. We never receive or store payment card details. Use <b>Restore Purchases</b> in Pro Hub if you reinstall the app.</p>
+    </section>
+  </div>
+</div>

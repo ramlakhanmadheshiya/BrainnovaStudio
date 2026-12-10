@@ -62,6 +62,12 @@ def load():
         # The date a card shows: the latest milestone it has reached.
         g["_date"] = d.get("published") or d.get("testing") or d["started"]
     data["games"].sort(key=lambda g: (ORDER[g["status"]], -datetime.date.fromisoformat(g["_date"]).toordinal()))
+    for a in data.setdefault("apps", []):
+        assert a["status"] in STATUSES, f"{a['slug']}: unknown status {a['status']!r}"
+        assert (ROOT / "media" / a["slug"] / "icon.svg").exists(), f"{a['slug']}: media/{a['slug']}/icon.svg missing"
+        d = a["dates"]
+        a["_date"] = d.get("published") or d.get("testing") or d["started"]
+    data["apps"].sort(key=lambda a: (ORDER[a["status"]], -datetime.date.fromisoformat(a["_date"]).toordinal()))
     return data
 
 
@@ -105,7 +111,17 @@ def links(studio, g):
     }
 
 
-# --------------------------------------------------------------------------- shared bits
+def app_links(studio, a):
+    base = studio["base"]
+    pkg = a["package"]
+    return {
+        "store": f"https://play.google.com/store/apps/details?id={pkg}",
+        "page": f"{base}/Apps/{a['slug']}/",
+        "help": f"{base}/Apps/{a['slug']}/help/",
+        "privacy": f"{base}/Apps/{a['slug']}/privacy/",
+        "apk": a.get("apk_url") or "",
+        "icon": f"{base}/media/{a['slug']}/icon.svg?v={short_hash(ROOT / 'media' / a['slug'] / 'icon.svg')}",
+    }
 
 ICONS = {
     "gplay": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 2.3 13.4 12l-9.8 9.7a1.6 1.6 0 0 1-.6-1.3V3.6c0-.5.2-1 .6-1.3Z" fill="#00d3ff"/><path d="m16.8 8.6-3.4 3.4-9.8-9.7c.4-.3 1-.4 1.6-.1l11.6 6.4Z" fill="#00f076"/><path d="m16.8 15.4-11.6 6.4c-.6.3-1.2.2-1.6-.1l9.8-9.7 3.4 3.4Z" fill="#ff3a44"/><path d="M20.5 10.6c1 .6 1 2.2 0 2.8l-3.7 2-3.4-3.4 3.4-3.4 3.7 2Z" fill="#ffd500"/></svg>',
@@ -190,6 +206,7 @@ def nav(studio, active):
     <a class="brand" href="{base}/games/">{LOGO}<span>Brainnova<b>Studio</b></span></a>
     <nav class="nav-links" aria-label="Site">
       {item('games', 'Games', f'{base}/games/')}
+      {item('apps', 'Apps', f'{base}/Apps/')}
       {item('test', 'Play early', f'{base}/test/')}
       <a href="/">Ramlakhan</a>
       <button class="theme" type="button" data-theme-toggle aria-label="Switch theme">{ICONS['sun']}{ICONS['moon']}</button>
@@ -206,6 +223,7 @@ def footer(studio):
     <div class="foot-brand">{LOGO}<div><strong>{e(studio['name'])}</strong><span>Puzzle and arcade games for Android and the web, made by {e(studio['owner'])}.</span></div></div>
     <nav class="foot-links" aria-label="Footer">
       <a href="{base}/games/">Games</a>
+      <a href="{base}/Apps/">Apps</a>
       <a href="{base}/test/">Play early</a>
       <a href="mailto:{e(studio['support'])}">{e(studio['support'])}</a>
     </nav>
@@ -784,6 +802,120 @@ def place_bundle(data, g, engines):
 
 # --------------------------------------------------------------------------- build
 
+def apps_page(data):
+    studio = data["studio"]
+    apps = data.get("apps", [])
+    cards = []
+    for i, a in enumerate(apps):
+        L = app_links(studio, a)
+        s = a["status"]
+        facts = "".join(f"<li>{e(f)}</li>" for f in a.get("facts", []))
+        primary = (
+            f'<a class="btn btn-primary" href="{L["store"]}" rel="noopener">{ICONS["gplay"]}<span>Google Play</span></a>'
+            if s == "published"
+            else (
+                f'<a class="btn btn-primary" href="{e(L["apk"])}" download>{ICONS["download"]}<span>Download APK</span></a>'
+                if L["apk"]
+                else f'<span class="btn btn-primary is-off" aria-disabled="true">{ICONS["hammer"]}<span>Coming soon</span></span>'
+            )
+        )
+        secondary = f'<a class="btn btn-glass" href="{L["help"]}">{ICONS["info"]}<span>How to use</span></a>'
+        more = f'<a class="btn btn-ghost" href="{L["page"]}">{ICONS["arrow"]}<span>Details</span></a>'
+        cards.append(f"""<article class="game reveal" data-status="{s}" data-slug="{e(a['slug'])}" style="{style_vars(a, i)}">
+  <div class="game-media">
+    <img class="game-icon" src="{L['icon']}" alt="" width="112" height="112" loading="lazy" decoding="async">
+  </div>
+  <div class="game-body">
+    <div class="game-head">
+      <h3><a href="{L['page']}">{e(a['name'])}</a></h3>
+      <span class="badge badge-{s}"><i></i>{STATUS_LABEL[s]}</span>
+    </div>
+    <p class="game-tagline">{e(a['tagline'])}</p>
+    <ul class="facts">{facts}</ul>
+    <p class="game-date">{date_line(a)}</p>
+    <div class="actions">{primary}{secondary}{more}</div>
+  </div>
+</article>""")
+    body = f"""<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-inner">
+    <p class="eyebrow">Brainnova Studio</p>
+    <h1 id="hero-title">Apps</h1>
+    <p class="lede">Thoughtful utility and parental focus apps for Android, crafted to stay offline, fast, and respectful of your privacy.</p>
+    <ul class="stats"><li><b>{len(apps)}</b> Android {"app" if len(apps) == 1 else "apps"}</li></ul>
+  </div>
+</section>
+<section class="catalog" aria-labelledby="apps-title">
+  <div class="wrap">
+    <div class="catalog-head"><h2 id="apps-title">All apps</h2></div>
+    <div class="grid">{''.join(cards)}</div>
+  </div>
+</section>"""
+    return page(studio, "Apps · Brainnova Studio", "Android utility and focus apps from Brainnova Studio.",
+                f"{studio['base']}/Apps/", "apps", body)
+
+
+def app_detail_page(data, a):
+    studio = data["studio"]
+    L = app_links(studio, a)
+    s = a["status"]
+    facts = "".join(f"<li>{e(f)}</li>" for f in a.get("facts", []))
+    primary = (
+        f'<a class="btn btn-primary" href="{L["store"]}" rel="noopener">{ICONS["gplay"]}<span>Google Play</span></a>'
+        if s == "published"
+        else (
+            f'<a class="btn btn-primary" href="{e(L["apk"])}" download>{ICONS["download"]}<span>Download APK</span></a>'
+            if L["apk"]
+            else f'<span class="btn btn-primary is-off" aria-disabled="true">{ICONS["hammer"]}<span>Coming soon</span></span>'
+        )
+    )
+    apk = (f'<a class="gp-apk" href="{e(L["apk"])}" download>{ICONS["download"]}Direct Android APK · Package {e(a["package"])}</a>' if L["apk"] else "")
+    docs = [
+        f'<a class="btn btn-ghost" href="{L["help"]}">How to use &amp; Help</a>',
+        f'<a class="btn btn-ghost" href="{L["privacy"]}">Privacy Policy</a>',
+        f'<a class="btn btn-ghost" href="mailto:{e(studio["support"])}?subject={e(a["name"])}">Support</a>',
+    ]
+    body = f"""<section class="gp-hero" style="{style_vars(a)}">
+  <div class="aura" aria-hidden="true"></div>
+  <div class="wrap">
+    <img class="gp-icon" src="{L['icon']}" alt="" width="168" height="168">
+    <div>
+      <span class="badge badge-{s}"><i></i>{STATUS_LABEL[s]}</span>
+      <h1>{e(a['name'])}</h1>
+      <p class="lede">{e(a['tagline'])}</p>
+      <p class="game-date">{date_line(a)}</p>
+      <div class="actions">{primary}<a class="btn btn-glass" href="{L['help']}">{ICONS['info']}<span>How to use</span></a></div>
+      {apk}
+    </div>
+  </div>
+</section>
+<section class="gp-main">
+  <div class="wrap">
+    <div class="gp-about reveal">
+      <div><h2>About</h2><p>{e(a['blurb'])}</p><ul class="facts">{facts}</ul></div>
+      <div class="gp-card">
+        <div><h3>Quick start</h3><p>{e(a.get('hint') or a['tagline'])}</p></div>
+        <div><h3>Journey</h3>{journey(a)}</div>
+      </div>
+    </div>
+    <div class="gp-links reveal">{''.join(docs)}</div>
+  </div>
+</section>"""
+    extra = f'<meta property="og:image" content="{studio["origin"]}{L["icon"]}">'
+    return page(studio, f"{a['name']} · Apps · Brainnova Studio", f"{a['name']}: {a['tagline']} {a['blurb']}",
+                L["page"], "apps", body, extra_head=extra)
+
+
+def app_doc_page(data, a, kind, raw):
+    studio = data["studio"]
+    L = app_links(studio, a)
+    other = "privacy" if kind == "help" else "help"
+    nav_links = (f'<a class="btn btn-ghost" href="{L["page"]}">{ICONS["back"]}<span>{e(a["name"])}</span></a>'
+                 f'<a class="btn btn-ghost" href="{L[other]}">{"Privacy Policy" if other == "privacy" else "How to use"}</a>')
+    body = f'<div class="doc-wrap"><article class="doc"><nav class="doc-nav" aria-label="{e(a["name"])}">{nav_links}</nav>{raw}</article></div>'
+    title = "Privacy Policy" if kind == "privacy" else "How to use"
+    return page(studio, f"{title} · {a['name']} · Brainnova Studio", f"{a['name']}: {title.lower()}.", L[kind], "apps", body)
+
+
 def build():
     data = load()
     studio = data["studio"]
@@ -812,8 +944,16 @@ def build():
 
     write("index.html", redirect(f"{studio['base']}/games/"))
     write("games/index.html", games_page(data))
+    write("Apps/index.html", apps_page(data))
+    write("apps/index.html", redirect(f"{studio['base']}/Apps/"))
     write("test/index.html", test_index_page(data))
     write("404.html", not_found(data))
+    for a in data.get("apps", []):
+        write(f"Apps/{a['slug']}/index.html", app_detail_page(data, a))
+        for kind in ("help", "privacy"):
+            doc_file = SRC / "apps" / a["slug"] / f"{kind}.html"
+            if doc_file.exists():
+                write(f"Apps/{a['slug']}/{kind}/index.html", app_doc_page(data, a, kind, doc_file.read_text()))
     for g in data["games"]:
         b = bundles[g["slug"]]
         write(f"games/{g['slug']}/index.html", game_page(data, g, b))
