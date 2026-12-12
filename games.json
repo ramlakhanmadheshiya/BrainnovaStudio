@@ -149,7 +149,7 @@
       "slug": "snug-fit",
       "name": "Snug Fit",
       "tagline": "A calm shape puzzle.",
-      "blurb": "Each level is a shape: a cat, a rocket, a teacup. Drag the pieces from the tray until every cell is filled, snugly. Seven chapters each add one idea: turning, colours, pegs, a spare piece, flipping, and everything at once.",
+      "blurb": "Fit the blocks into shapes like a cat, a rocket or a teacup. Across 500 puzzles in ten chapters, turn and flip pieces, match colours, cover pegs and work out which spare block to leave out.",
       "hint": "Every piece. One snug fit.",
       "package": "com.theramlakhan.snugfit",
       "status": "development",
@@ -164,14 +164,17 @@
         "glow": "#FF7F6E"
       },
       "facts": [
-        "210 levels",
-        "7 chapters"
+        "500 levels",
+        "10 chapters"
       ],
       "shots": [],
       "aliases": [
         "corral",
         "snugfit"
-      ]
+      ],
+      "catalog_position": 2,
+      "android_browser": true,
+      "web_release": true
     }
   ],
   "apps": [

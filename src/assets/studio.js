@@ -64,7 +64,7 @@
 	if (device) {
 		const free = (window.BN_STUDIO && window.BN_STUDIO.free_levels) || 10;
 		const say = {
-			android: 'You’re on Android, so every game comes straight from Google Play.',
+			android: 'On Android, use Google Play or an available browser preview.',
 			apple: 'You’re on an Apple device: play every level right here in your browser.',
 			other: `You’re on a computer: try the first ${free} levels of any game in your browser.`,
 		}[platform];

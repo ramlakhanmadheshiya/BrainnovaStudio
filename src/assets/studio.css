@@ -132,10 +132,11 @@ p { margin: 0; }
 .btn-primary.is-off { background: var(--surface-2); color: var(--ink); }
 
 /* device rules (see RULES section 3) */
-[data-platform="android"] .web-only { display: none !important; }
+[data-platform="android"] .web-only:not(.web-mobile) { display: none !important; }
 .only-apple, .only-other, .only-desktop { display: none !important; }
 [data-platform="apple"] .only-apple { display: block !important; }
 [data-platform="other"] .only-other { display: block !important; }
+[data-platform="android"] .web-mobile .only-other { display: block !important; }
 [data-platform="apple"] .only-desktop, [data-platform="other"] .only-desktop { display: flex !important; }
 
 /* ---------------------------------------------------------------- badges & facts */
@@ -235,6 +236,7 @@ p { margin: 0; }
 .gp-hero .actions { max-width: 30rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 22px; }
 .gp-hero .actions .web-only { grid-column: 2; grid-row: 1; }
 [data-platform="android"] .gp-hero .actions { grid-template-columns: 1fr; }
+[data-platform="android"] .gp-hero .actions .web-mobile { grid-column: 1; grid-row: 2; }
 .gp-apk { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 14px; color: var(--muted); }
 .gp-apk svg { width: 16px; height: 16px; }
 .gp-main { padding: 8px 0 80px; }

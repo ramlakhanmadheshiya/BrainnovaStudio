@@ -278,7 +278,10 @@ def slot_store(g, L):
 def slot_web(g, L, free):
     if g["status"] == "development" and not g.get("web_release"):
         return f'<span class="btn btn-glass is-off web-only" aria-disabled="true">{ICONS["browser"]}<span>Play in browser<small>Soon</small></span></span>'
-    return (f'<a class="btn btn-glass web-only" href="{L["play"]}">{ICONS["browser"]}'
+    android_preview = g["status"] == "development" and g.get("android_browser")
+    mobile_class = " web-mobile" if android_preview else ""
+    play_url = L["play"] + ("?play" if android_preview else "")
+    return (f'<a class="btn btn-glass web-only{mobile_class}" href="{play_url}">{ICONS["browser"]}'
             f'<span>Play in browser<small class="only-apple">Full game</small><small class="only-other">First {free} levels</small></span></a>')
 
 
