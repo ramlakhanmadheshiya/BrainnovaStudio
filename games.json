@@ -26,6 +26,7 @@
     {
       "slug": "single-shot",
       "name": "Single Shot",
+      "summary": "Bounce one orb off the walls and clear every target in a single shot.",
       "tagline": "A quiet ricochet puzzle.",
       "blurb": "Drag to aim, release, and bank one orb off the walls to pop every target in the room. You get one shot. 360 hand-tuned rooms in nine chapters, each with its own colours, music and one new idea.",
       "hint": "Drag to aim. Every wall is a second chance.",
@@ -59,6 +60,7 @@
     {
       "slug": "word-glow",
       "name": "Word Glow",
+      "summary": "Trace a path through the letters to light up every hidden word.",
       "tagline": "A calm word-light puzzle.",
       "blurb": "Every tile in the grid belongs to one word on the level's theme. Drag through neighbouring letters to find each word, and watch it glow. Eight chapters, each with its own new idea.",
       "hint": "Drag through letters to light a word.",
@@ -90,6 +92,7 @@
     {
       "slug": "few-turns",
       "name": "Few Turns",
+      "summary": "Place arrows to guide your orb through every dot and back home.",
       "tagline": "A colorful puzzle with just a few turns.",
       "blurb": "Place arrows, press Roll, and guide your orb through every dot and home. Across 450 rooms, learn to bank around corners, flip gates, thread portals, and guide two orbs with the same arrows.",
       "hint": "Place arrows to turn the orb, collect every dot, and roll home.",
@@ -122,6 +125,7 @@
     {
       "slug": "mirrorlock",
       "name": "Mirrorlock",
+      "summary": "Slide two mirrored pieces at once. Can you get both to the exits?",
       "tagline": "One move. Two sides.",
       "blurb": "Slide mirrored twins off the board together. Check both exit paths, work around one-sided stones, and plan the order of your moves across 360 puzzles in nine chapters.",
       "hint": "Tap a twin to move its entire group. Check both paths first.",
@@ -153,6 +157,7 @@
     {
       "slug": "snug-fit",
       "name": "Snug Fit",
+      "summary": "Turn and flip colorful blocks to build a cat, a rocket or even a teacup.",
       "tagline": "A calm shape puzzle.",
       "blurb": "Fit the blocks into shapes like a cat, a rocket or a teacup. Across 500 puzzles in ten chapters, turn and flip pieces, match colours, cover pegs and work out which spare block to leave out.",
       "hint": "Every piece. One snug fit.",
