@@ -142,7 +142,8 @@
         "mirror-lock",
         "mirrorlock"
       ],
-      "web_release": true
+      "web_release": true,
+      "catalog_position": 3
     },
     {
       "slug": "snug-fit",

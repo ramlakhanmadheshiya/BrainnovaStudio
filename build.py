@@ -266,16 +266,12 @@ def catalog_status(g):
     return g["status"]
 
 
-def slot_store(g, L, *, detail=False):
+def slot_store(g, L):
     s = g["status"]
     if s == "published":
         return f'<a class="btn btn-primary" href="{L["store"]}" rel="noopener">{ICONS["gplay"]}<span>Google Play</span></a>'
     if s == "closed-testing":
         return f'<a class="btn btn-primary" href="{L["test"]}">{ICONS["flask"]}<span>Play early</span></a>'
-    if g.get("web_release"):
-        if detail:
-            return ""
-        return f'<a class="btn btn-primary" href="{L["page"]}#android">{ICONS["download"]}<span>Android APK</span></a>'
     return f'<span class="btn btn-primary is-off" aria-disabled="true">{ICONS["hammer"]}<span>Coming soon</span></span>'
 
 
@@ -352,7 +348,11 @@ def games_page(data):
                        ("web-release", "on web"), ("development", "in the works")):
         if count[key]:
             stats.append(f'<li><b>{count[key]}</b> {label}</li>')
-    cards = "\n".join(card(studio, g, i, free) for i, g in enumerate(games))
+    catalog = [g for g in games if "catalog_position" not in g]
+    positioned = sorted((g for g in games if "catalog_position" in g), key=lambda g: g["catalog_position"])
+    for g in positioned:
+        catalog.insert(g["catalog_position"] - 1, g)
+    cards = "\n".join(card(studio, g, i, free) for i, g in enumerate(catalog))
     testing = [g for g in games if g["status"] == "closed-testing"]
     early = ""
     if testing:
@@ -465,7 +465,7 @@ def game_page(data, g, bundle):
       <h1>{e(g['name'])}</h1>
       <p class="lede">{e(g['tagline'])}</p>
       <p class="game-date">{date_line(g)}</p>
-      <div class="actions">{slot_store(g, L, detail=True)}{slot_web(g, L, free)}</div>
+      <div class="actions">{slot_store(g, L)}{slot_web(g, L, free)}</div>
       {apk}
     </div>
   </div>
