@@ -281,8 +281,9 @@ def slot_web(g, L, free):
     android_preview = g["status"] == "development" and g.get("android_browser")
     mobile_class = " web-mobile" if android_preview else ""
     play_url = L["play"] + ("?play" if android_preview else "")
-    return (f'<a class="btn btn-glass web-only{mobile_class}" href="{play_url}">{ICONS["browser"]}'
-            f'<span>Play in browser<small class="only-apple">Full game</small><small class="only-other">First {free} levels</small></span></a>')
+    scope = ('<small>Full game</small>' if g.get("web_full") else
+             f'<small class="only-apple">Full game</small><small class="only-other">First {free} levels</small>')
+    return f'<a class="btn btn-glass web-only{mobile_class}" href="{play_url}">{ICONS["browser"]}<span>Play in browser{scope}</span></a>'
 
 
 def actions(studio, g, free):
@@ -624,7 +625,7 @@ def play_page(data, g, bundle, engines):
         engine = play.get("engine") or engines.get(bundle.get("godot", ""))
     cfg = {
         "studio": studio, "web": data["web"],
-        "game": {k: g[k] for k in ("slug", "name", "tagline", "hint", "status", "package")} | {"links": L, "web_release": g.get("web_release", False)},
+        "game": {k: g[k] for k in ("slug", "name", "tagline", "hint", "status", "package")} | {"links": L, "web_release": g.get("web_release", False), "web_full": g.get("web_full", False)},
         "games": [{"slug": o["slug"], "name": o["name"], "status": o["status"], "links": links(studio, o)} for o in data["games"]],
         "build": ({"engine": engine, "pack": play["pack"], "assets": play["assets"], "godot": play["godot"],
                    "config": play.get("config"), "version": bundle.get("version", "")} if play and engine else None),

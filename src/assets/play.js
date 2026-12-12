@@ -31,7 +31,7 @@
 
 	const policy = {
 		platform,
-		levelCap: full ? 0 : (C.web.free_levels | 0),
+		levelCap: full || g.web_full ? 0 : (C.web.free_levels | 0),
 		interstitials: full,
 		rewarded: true,
 		banner: true,

@@ -116,12 +116,39 @@
         "bank.jpg",
         "pair.jpg"
       ],
-      "aliases": [
-        "mirror-lock",
-        "mirrorlock"
-      ],
       "web_release": true,
       "catalog_position": 3
+    },
+    {
+      "slug": "mirrorlock",
+      "name": "Mirrorlock",
+      "tagline": "One move. Two sides.",
+      "blurb": "Slide mirrored twins off the board together. Check both exit paths, work around one-sided stones, and plan the order of your moves across 360 puzzles in nine chapters.",
+      "hint": "Tap a twin to move its entire group. Check both paths first.",
+      "package": "com.theramlakhan.mirrorlock",
+      "status": "development",
+      "dates": {
+        "started": "2026-10-15",
+        "testing": null,
+        "published": null
+      },
+      "colors": {
+        "bg": "#F0E8FF",
+        "accent": "#7851B8",
+        "glow": "#FAC4D5"
+      },
+      "facts": [
+        "360 puzzles",
+        "9 chapters",
+        "Mirrored moves"
+      ],
+      "shots": [],
+      "aliases": [
+        "mirror-lock"
+      ],
+      "web_release": true,
+      "web_full": true,
+      "catalog_position": 4
     },
     {
       "slug": "snug-fit",
