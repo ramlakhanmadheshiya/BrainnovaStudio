@@ -64,6 +64,8 @@
       "hint": "Drag through letters to light a word.",
       "package": "com.theramlakhan.wordglow",
       "status": "development",
+      "web_release": true,
+      "catalog_position": 5,
       "dates": {
         "started": "2026-10-15",
         "testing": null,

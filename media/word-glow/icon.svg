@@ -1,32 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B2F7A"/><stop offset="1" stop-color="#120F35"/></linearGradient>
-<radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFB547" stop-opacity=".6"/><stop offset=".55" stop-color="#FF7A45" stop-opacity=".16"/><stop offset="1" stop-color="#FF7A45" stop-opacity="0"/></radialGradient>
-<linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient>
-<linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
-<clipPath id="c"><rect width="1024" height="1024" rx="228"/></clipPath>
-</defs>
-<g clip-path="url(#c)">
-<rect width="1024" height="1024" fill="url(#bg)"/>
-<circle cx="512" cy="512" r="470" fill="url(#halo)"/>
-<path d="M850 168 l12 30 30 12 -30 12 -12 30 -12 -30 -30 -12 30 -12z" fill="#FFE3A6" opacity=".9"/>
-<path d="M170 820 l9 22 22 9 -22 9 -9 22 -9 -22 -22 -9 22 -9z" fill="#FFE3A6" opacity=".7"/>
-<path d="M160 190 l7 17 17 7 -17 7 -7 17 -7 -17 -17 -7 17 -7z" fill="#FFE3A6" opacity=".55"/>
-<rect x="234" y="250" width="260" height="260" rx="66" fill="#B4521F" opacity=".75"/>
-<rect x="234" y="234" width="260" height="260" rx="66" fill="url(#lit)"/>
-<rect x="252" y="246" width="224" height="110" rx="50" fill="url(#shine)"/>
-<g transform="translate(234 234)" stroke="#231D52" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><path d="M70 82 L101 184 L130 116 L159 184 L190 82" fill="none"/></g>
-<rect x="530" y="250" width="260" height="260" rx="66" fill="#B4521F" opacity=".75"/>
-<rect x="530" y="234" width="260" height="260" rx="66" fill="url(#lit)"/>
-<rect x="548" y="246" width="224" height="110" rx="50" fill="url(#shine)"/>
-<g transform="translate(530 234)" stroke="#231D52" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="132" r="56" fill="none"/></g>
-<rect x="234" y="546" width="260" height="260" rx="66" fill="#B4521F" opacity=".75"/>
-<rect x="234" y="530" width="260" height="260" rx="66" fill="url(#lit)"/>
-<rect x="252" y="542" width="224" height="110" rx="50" fill="url(#shine)"/>
-<g transform="translate(234 530)" stroke="#231D52" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><path d="M94 188 V78 H140 C182 78 182 140 140 140 H94 M134 140 L180 188" fill="none"/></g>
-<rect x="530" y="546" width="260" height="260" rx="66" fill="#B4521F" opacity=".75"/>
-<rect x="530" y="530" width="260" height="260" rx="66" fill="url(#lit)"/>
-<rect x="548" y="542" width="224" height="110" rx="50" fill="url(#shine)"/>
-<g transform="translate(530 530)" stroke="#231D52" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><path d="M94 78 V188 H122 C196 188 196 78 122 78 Z" fill="none"/></g>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Word Glow</title>
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1">
+      <stop stop-color="#fffdf5"/>
+      <stop offset="1" stop-color="#e9ddff"/>
+    </linearGradient>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#fffdf4"/>
+      <stop offset="1" stop-color="#ffe1a0"/>
+    </linearGradient>
+    <linearGradient id="lit" x2="0" y2="1">
+      <stop stop-color="#fff1b2"/>
+      <stop offset="1" stop-color="#ffc362"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffd786" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#ffd786" stop-opacity="0"/>
+    </radialGradient>
+    <rect id="square" width="126" height="126" rx="30"/>
+    <path id="star" d="M0-16Q2-2 16 0Q2 2 0 16Q-2 2-16 0Q-2-2 0-16Z"/>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#paper)"/>
+  <circle cx="266" cy="250" r="220" fill="url(#glow)"/>
+  <path d="M165 185H306Q348 185 348 228V294Q348 345 300 345H190"
+        fill="none" stroke="#ffcd78" stroke-width="32" stroke-linecap="round"/>
+  <path d="M165 185H306Q348 185 348 228V294Q348 345 300 345H190"
+        fill="none" stroke="#fff1b8" stroke-width="13" stroke-linecap="round"/>
+  <g fill="#8d62bb">
+    <use href="#star" transform="translate(398 116) scale(1.13)"/>
+    <use href="#star" transform="translate(113 399) scale(.78)"/>
+    <circle cx="419" cy="147" r="4"/>
+    <circle cx="97" cy="368" r="4"/>
+  </g>
+  <g stroke="#d98334" stroke-width="3">
+    <use href="#square" x="102" y="127" fill="#d08b57" opacity=".48"/>
+    <use href="#square" x="254" y="108" fill="#d08b57" opacity=".48"/>
+    <use href="#square" x="283" y="259" fill="#d08b57" opacity=".48"/>
+    <use href="#square" x="131" y="278" fill="#d08b57" opacity=".48"/>
+    <use href="#square" x="102" y="118" fill="url(#tile)"/>
+    <use href="#square" x="254" y="99" fill="url(#tile)"/>
+    <use href="#square" x="283" y="250" fill="url(#tile)"/>
+    <use href="#square" x="131" y="269" fill="url(#lit)"/>
+  </g>
+  <g fill="none" stroke="#30214d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m132 159 13 43 20-34 20 34 13-43"/>
+    <circle cx="317" cy="162" r="23"/>
+    <path d="M330 336v-46h21c18 0 18 24 0 24h-21m19 0 17 22"/>
+    <path d="M178 308v48h12c33 0 33-48 0-48z"/>
+  </g>
+  <rect x="2" y="2" width="508" height="508" rx="110" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="4"/>
 </svg>
