@@ -59,8 +59,7 @@
 	function paintTheme() {
 		const dark = root.dataset.theme === 'dark';
 		toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-		themeColor.content = getComputedStyle(document.body).getPropertyValue('--sky').trim()
-			|| getComputedStyle(root).getPropertyValue('--bg').trim();
+		themeColor.content = getComputedStyle(root).getPropertyValue('--bg').trim();
 	}
 	toggle.addEventListener('click', () => {
 		root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -86,79 +85,74 @@
 	}
 
 	// ------------------------------------------------------------ game library
-	const grid = $('[data-grid]');
-	if (grid) {
-		const cards = $$('.game', grid);
-		const early = $('[data-early]', grid);
-		const filters = $$('[data-filter]');
-		filters.forEach((chip) => chip.addEventListener('click', () => {
-			const filter = chip.dataset.filter;
-			filters.forEach((button) => button.setAttribute('aria-pressed', String(button === chip)));
-			cards.forEach((card) => {
-				card.hidden = filter !== 'all' && card.dataset.status !== filter;
-			});
-			if (early) early.hidden = filter !== 'all' && filter !== 'closed-testing';
-		}));
+	const finder = $('[data-finder]');
+	if (finder) {
+		const sections = $$('.showcase');
+		const tabs = $$('.game-index a');
+		const search = $('input', finder);
+		const filters = $$('[data-filter]', finder);
+		const results = $$('.results a', finder);
+		const empty = $('[role="status"]', finder);
+		const surprise = $('[data-surprise]', finder);
 
-		// Choose from the same play options the visitor sees on each card.
-		const surprise = $('[data-surprise]');
-		const choices = cards.map((card) =>
-			$$('.play-options a', card).find((link) =>
-				link.classList.contains('web-only') && getComputedStyle(link).display !== 'none')
-			|| $('.play-options a:not(.web-only)', card)
-		).filter(Boolean);
+		// Keep the index in sync for anchor navigation and manual scrolling.
+		let current = -1;
+		function markActive() {
+			const threshold = innerHeight * .46;
+			let active = 0;
+			sections.forEach((section, i) => {
+				const bounds = section.getBoundingClientRect();
+				if (bounds.top <= threshold) active = i;
+				if (bounds.top < innerHeight * .93) section.classList.add('in-view');
+			});
+			if (current === active) return;
+			tabs[current]?.removeAttribute('aria-current');
+			tabs[active].setAttribute('aria-current', 'location');
+			current = active;
+		}
+		markActive();
+		addEventListener('scroll', markActive, { passive: true });
+		addEventListener('resize', markActive);
+
+		function filterGames() {
+			const term = search.value.toLowerCase().trim();
+			const filter = $('[aria-pressed="true"]', finder).dataset.filter;
+			for (const result of results) {
+				const matches = $('strong', result).textContent.toLowerCase().includes(term);
+				result.hidden = !matches || (filter !== 'all' && result.dataset.status !== filter);
+			}
+			empty.hidden = results.some((item) => !item.hidden);
+		}
+		filters.forEach((chip) => chip.addEventListener('click', () => {
+			filters.forEach((item) => item.setAttribute('aria-pressed', String(item === chip)));
+			filterGames();
+		}));
+		search.addEventListener('input', filterGames);
+		search.addEventListener('keydown', (event) => {
+			if (event.key === 'Enter') results.find((item) => !item.hidden)?.click();
+		});
+		function openSearch() {
+			search.value = '';
+			filters[0].click();
+			finder.showModal();
+			search.focus();
+		}
+		$('[data-search]').addEventListener('click', openSearch);
+		document.addEventListener('keydown', (event) => {
+			if (event.key === '/' && !$('dialog[open]') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+				event.preventDefault();
+				openSearch();
+			}
+		});
+		finder.addEventListener('click', (event) => {
+			if (event.target === finder || event.target.closest('[data-close-search], .results a')) finder.close();
+		});
+
+		const choices = sections.map((section) => $$('.play-options a', section)
+			.find((link) => getComputedStyle(link).display !== 'none')).filter(Boolean);
 		surprise.hidden = !choices.length;
 		surprise.addEventListener('click', () => {
 			location.assign(choices[Math.floor(Math.random() * choices.length)].href);
-		});
-
-		const cat = $('[data-pet]');
-		cat.addEventListener('click', () => {
-			if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-				toast('Purr…');
-				return;
-			}
-			for (const drift of [-40, 0, 40]) {
-				const heart = $('svg', cat).cloneNode(true);
-				heart.classList.add('pop');
-				heart.style.setProperty('--drift', drift + 'px');
-				heart.addEventListener('animationend', () => heart.remove(), { once: true });
-				cat.append(heart);
-			}
-		});
-
-		// Short, user-triggered chimes. Nothing plays until sound is enabled.
-		const sound = $('[data-sound]');
-		let audio;
-		let enabled = store.get('bn-sound', false);
-		function paintSound() {
-			sound.setAttribute('aria-pressed', String(enabled));
-			sound.title = enabled ? 'Turn sound off' : 'Turn sound on';
-		}
-		sound.hidden = !window.AudioContext;
-		sound.addEventListener('click', () => {
-			enabled = !enabled;
-			store.set('bn-sound', enabled);
-			paintSound();
-		});
-		paintSound();
-		document.addEventListener('click', (event) => {
-			if (!enabled || sound.hidden || !event.target.closest('button, a')) return;
-			audio ??= new AudioContext();
-			if (audio.state === 'suspended') audio.resume();
-			const notes = cat.contains(event.target) ? [523, 659, 784, 1047] : [659, 988];
-			notes.forEach((frequency, i) => {
-				const tone = audio.createOscillator();
-				const volume = audio.createGain();
-				const time = audio.currentTime + i * .065;
-				tone.type = 'triangle';
-				tone.frequency.value = frequency;
-				volume.gain.setValueAtTime(.065, time);
-				volume.gain.exponentialRampToValueAtTime(.0001, time + .19);
-				tone.connect(volume).connect(audio.destination);
-				tone.start(time);
-				tone.stop(time + .2);
-			});
 		});
 	}
 
@@ -167,13 +161,14 @@
 	const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 	const nice = (s) => (s ? new Date(s + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
+	let returnHash = '';
 	function openDetails(slug, opener) {
 		const g = games.find((x) => x.slug === slug);
 		if (!g || !sheet) return;
 		const step = { development: 0, 'closed-testing': 1, published: 2 }[g.status];
 		const stage = (i, title, date, idle) => `<li class="${i < step ? 'done' : i === step ? 'now done' : ''}"><b>${title}</b><span>${date ? esc(nice(date)) : esc(idle)}</span></li>`;
 		const shots = g.shots.map((url, i) => `<a href="${esc(url)}"><img src="${esc(url)}" alt="${esc(g.name)} screenshot ${i + 1}" loading="lazy"></a>`).join('');
-		const actions = opener && opener.closest('.game') ? $('.actions', opener.closest('.game')).cloneNode(true) : null;
+		const actions = opener && opener.closest('.game') ? $('.play-options', opener.closest('.game')).cloneNode(true) : null;
 		if (actions) actions.querySelector('[data-details]')?.remove();
 		const live = g.status !== 'development' || g.web_release;
 		$('[data-sheet-body]', sheet).innerHTML = `
@@ -195,6 +190,7 @@
 				${live ? `<nav class="sheet-links" aria-label="${esc(g.name)} links"><a href="${esc(g.links.page)}">More about ${esc(g.name)}</a><a href="${esc(g.links.help)}">How to play</a><a href="${esc(g.links.privacy)}">Privacy</a></nav>` : ''}
 			</div>`;
 		if (actions) $('[data-sheet-actions]', sheet).append(actions);
+		returnHash = location.hash.startsWith('#show-') ? location.hash : '';
 		sheet.showModal();
 		sheet.scrollTop = 0;
 		requestAnimationFrame(() => requestAnimationFrame(() => $('.journey', sheet).style.setProperty('--p', String(step / 2))));
@@ -207,7 +203,7 @@
 			if (ev.target.closest('[data-close]')) sheet.close();
 		});
 		sheet.addEventListener('click', (ev) => { if (ev.target === sheet) sheet.close(); });
-		sheet.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
+		sheet.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search + returnHash));
 		const deep = location.hash.slice(1);
 		if (deep && games.some((g) => g.slug === deep)) {
 			const btn = $(`[data-details="${CSS.escape(deep)}"]`);

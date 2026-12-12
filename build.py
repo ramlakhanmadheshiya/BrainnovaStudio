@@ -136,16 +136,14 @@ ICONS = {
     "download": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>',
     "sun": '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>',
     "moon": '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M21 13.2A9 9 0 0 1 10.8 3 9.1 9.1 0 1 0 21 13.2Z"/></svg>',
-    "sound": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 4 6 9H2.5v6H6l5.5 5z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>',
     "menu": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
     "external": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg>',
-    "pad": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5h8c3 0 4.5 2 5 5l1 6a3 3 0 0 1-5 2.6L14.5 16h-5L7 18.6A3 3 0 0 1 2 16l1-6c.5-3 2-5 5-5Z"/><path d="M6 10.5h4M8 8.5v4m7-.5h.1m2.4-3h.1"/></svg>',
+    "play": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4.5a1.5 1.5 0 0 1 2.25-1.3l13 7.5a1.5 1.5 0 0 1 0 2.6l-13 7.5A1.5 1.5 0 0 1 6 19.5z"/></svg>',
+    "search": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></svg>',
     "dice": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(15 12 12)"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 8h.1m7.9 0h.1M12 12h.1M8 16h.1m7.9 0h.1" stroke-width="2.6"/></g></svg>',
-    "heart": '<svg viewBox="0 0 13 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#521d3e" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"/><path fill="#ff4054" d="M2 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V2h1z"/><path fill="#fff" d="M2 2h2v1H3v1H2z"/></svg>',
-    "controller": '<svg viewBox="0 0 28 21" shape-rendering="crispEdges" aria-hidden="true"><path fill="#182649" d="M5 2h6v1h6V2h6v1h2v2h1v4h1v5h1v5h-2v1h-5v-1h-2v-2h-2v-1h-6v1H9v2H7v1H2v-1H0v-5h1V9h1V5h1V3h2z"/><path fill="#748dff" d="M5 4h5v1h8V4h5v2h1v5h1v4h1v3h-4v-1h-2v-2h-2v-1h-8v1H8v2H6v1H2v-3h1v-4h1V6h1z"/><path fill="#b5ccff" d="M5 4h5v1h8V4h5v2H5z"/><path fill="#172343" d="M7 7h2v2h2v2H9v2H7v-2H5V9h2z"/><path fill="#ffdc45" d="M20 7h3v3h-3z"/><path fill="#ff5c73" d="M17 10h3v3h-3z"/></svg>',
 }
 
-LOGO = f'<img class="logo" src="{A("logo.svg")}" width="44" height="41" alt="">'
+LOGO = f'<img class="logo" src="{A("logo.svg")}" width="34" height="34" alt="">'
 
 # Runs before first paint, so nothing flashes:
 # - the theme the visitor picked (light by default);
@@ -177,8 +175,8 @@ def head(studio, title, desc, path, extra="", robots=""):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">{robots_tag}
-<meta name="theme-color" content="#f8faff">
-<link rel="preload" href="{base}/assets/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="{base}/assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="{e(url)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{e(studio['name'])}">
@@ -200,12 +198,12 @@ def nav(studio, active, is_library):
         cur = ' aria-current="page"' if key == active else ""
         return f'<a href="{href}"{cur}>{label}</a>'
 
-    sound = (f'<button class="nav-button sound" type="button" data-sound aria-label="Sound effects" '
-             f'aria-pressed="false" title="Turn sound on">{ICONS["sound"]}</button>') if is_library else ""
+    search = (f'<button class="nav-button" type="button" data-search aria-label="Find a game" '
+              f'aria-haspopup="dialog">{ICONS["search"]}</button>') if is_library else ""
     return f"""<a class="skip" href="#content">Skip to content</a>
 <header class="nav" data-nav>
   <div class="wrap nav-inner">
-    <a class="brand" href="{base}/games/">{LOGO}<span>Brainnova Studio</span></a>
+    <a class="brand" href="{base}/games/">{LOGO}<span>Brainnova <span>Studio</span></span></a>
     <nav class="nav-links" id="site-links" aria-label="Site">
       {item('games', 'Games', f'{base}/games/')}
       {item('apps', 'Apps', f'{base}/Apps/')}
@@ -213,7 +211,7 @@ def nav(studio, active, is_library):
       <a href="/">Ramlakhan {ICONS['external']}</a>
     </nav>
     <div class="nav-controls">
-      {sound}
+      {search}
       <button class="nav-button theme" type="button" data-theme-toggle aria-label="Switch theme">{ICONS['sun']}{ICONS['moon']}</button>
       <button class="nav-button menu" type="button" data-menu aria-label="Menu" aria-expanded="false" aria-controls="site-links">{ICONS['menu']}</button>
     </div>
@@ -292,12 +290,16 @@ def slot_store(g, L):
     return f'<span class="btn btn-primary is-off" aria-disabled="true">{ICONS["hammer"]}<span>Coming soon</span></span>'
 
 
-def slot_web(g, L, free):
+def slot_web(g, L, free, *, compact=False):
     if g["status"] == "development" and not g.get("web_release"):
         return f'<span class="btn btn-glass is-off web-only" aria-disabled="true">{ICONS["browser"]}<span>Play in browser<small>Soon</small></span></span>'
     android_preview = g["status"] == "development" and g.get("android_browser")
     mobile_class = " web-mobile" if android_preview else ""
     play_url = L["play"] + ("?play" if android_preview else "")
+    if compact:
+        limit = "" if g.get("web_full") else f'<small class="only-other">First {free} levels</small>'
+        return (f'<a class="btn web-only{mobile_class}" href="{play_url}">{ICONS["play"]}'
+                f'<span>Play in browser{limit}</span></a>')
     scope = ('<small>Full game</small>' if g.get("web_full") else
              f'<small class="only-apple">Full game</small><small class="only-other">First {free} levels</small>')
     return f'<a class="btn btn-glass web-only{mobile_class}" href="{play_url}">{ICONS["browser"]}<span>Play in browser{scope}</span></a>'
@@ -308,12 +310,13 @@ def actions(studio, g, free):
     status = catalog_status(g)
     store = slot_store(g, L)
     if status == "web-release":
+        label = "Get APK" if g.get("android_browser") else "Android preview"
         store = (f'<a class="btn btn-primary android-only" href="{L["page"]}#android">'
-                 f'{ICONS["download"]}Android preview</a>')
-    web = slot_web(g, L, free) if status != "development" else ""
-    more = (f'<button class="btn btn-ghost" type="button" data-details="{e(g["slug"])}" '
-            f'aria-label="Details about {e(g["name"])}">{ICONS["info"]}</button>')
-    return f'<div class="actions play-options">{store}{web}{more}</div>'
+                 f'{ICONS["download"]}{label}</a>')
+    web = slot_web(g, L, free, compact=True) if status != "development" else ""
+    more = (f'<button class="btn details" type="button" data-details="{e(g["slug"])}" '
+            f'aria-label="Details about {e(g["name"])}">Details {ICONS["arrow"]}</button>')
+    return f'<div class="play-options">{web}{store}{more}</div>'
 
 
 def date_line(g):
@@ -331,102 +334,89 @@ def style_vars(g, i=None):
     return f"--g-bg:{c['bg']};--g-accent:{c['accent']};--g-glow:{c['glow']}{extra}"
 
 
-def cover_url(studio, g):
-    cover = ROOT / "media" / g["slug"] / "cover.webp"
-    if cover.exists():
-        return f"{studio['base']}/media/{g['slug']}/cover.webp?v={short_hash(cover)}"
-    return ""
-
-
-def card(studio, g, free):
+def showcase(studio, g, free, index):
     L = links(studio, g)
-    status = catalog_status(g)
-    title = e(g["name"])
-    if status != "development":
-        title = f'<a href="{L["page"]}">{title}</a>'
-    cover = cover_url(studio, g)
-    image = (f'<img class="cover" src="{cover}" alt="" width="896" height="504" loading="lazy">' if cover else
-             f'<img class="game-icon" src="{L["icon"]}" alt="" width="112" height="112" loading="lazy">')
-    return f"""<article class="game" data-status="{status}" data-slug="{e(g['slug'])}" style="{style_vars(g)}">
-  <button type="button" class="game-media" data-details="{e(g['slug'])}" aria-label="Preview {e(g['name'])}">
-    {image}
-  </button>
-  <div class="game-body">
-    <div class="game-head">
-      <h3>{title}</h3>
-      <span class="badge badge-{status}"><i></i>{STATUS_LABEL[status]}</span>
+    slug, name = e(g["slug"]), e(g["name"])
+    title = name if catalog_status(g) == "development" else f'<a href="{L["page"]}">{name}</a>'
+    facts = "".join(f'<li>{e(fact)}</li>' for fact in g["facts"][:2])
+    shots = []
+    for i, src in enumerate(g["_shots"]):
+        loading = "eager" if index == 0 and i < 3 else "lazy"
+        hidden = " hidden" if i >= 3 else ""
+        shots.append(f'<a class="screen" href="{e(src)}"{hidden}>'
+                     f'<img src="{e(src)}" alt="{name} screenshot {i + 1}" width="562" height="1000" loading="{loading}"></a>')
+    if not shots:
+        shots.append(f'<img class="fallback-icon" src="{L["icon"]}" alt="">')
+    return f"""<section class="showcase game" id="show-{slug}" data-slug="{slug}" aria-labelledby="title-{slug}"
+    style="{style_vars(g)}">
+  <div class="wrap feature-inner">
+    <div class="intro">
+      <img class="app-icon" src="{L['icon']}" alt="" width="80" height="80">
+      <h2 id="title-{slug}">{title}</h2>
+      <p>{e(g.get("summary") or g["tagline"])}</p>
+      <ul class="game-facts">{facts}</ul>
+      {actions(studio, g, free)}
     </div>
-    <p class="game-tagline">{e(g.get('summary') or g['tagline'])}</p>
-    {actions(studio, g, free)}
+    <div class="screens" data-gallery>{"".join(shots)}</div>
   </div>
-</article>"""
+</section>"""
 
 
-# --------------------------------------------------------------------------- pages
+def game_finder(studio, games):
+    filters = [("all", "All"), ("web-release", "Web releases"), ("closed-testing", "Play early"),
+               ("published", "Google Play"), ("development", "In the works")]
+    statuses = {catalog_status(g) for g in games}
+    buttons = "".join(
+        f'<button type="button" data-filter="{key}" aria-pressed="{str(key == "all").lower()}">{label}</button>'
+        for key, label in filters if key == "all" or key in statuses)
+    results = "".join(
+        f'<a href="#show-{e(g["slug"])}" data-status="{catalog_status(g)}">'
+        f'<img src="{links(studio, g)["icon"]}" alt="" width="40" height="40">'
+        f'<strong>{e(g["name"])}</strong><span>{STATUS_LABEL[catalog_status(g)]}</span>{ICONS["arrow"]}</a>'
+        for g in games)
+    return f"""<dialog class="finder" data-finder aria-label="Find a game">
+  <div class="query">{ICONS["search"]}<input type="search" aria-label="Search games" placeholder="Search games" autofocus>
+    <button class="nav-button" aria-label="Close search" type="button" data-close-search>×</button>
+  </div>
+  <div class="filters" role="group" aria-label="Filter games">{buttons}</div>
+  <div class="results">{results}</div>
+  <p hidden role="status">No games found. Try a different name or filter.</p>
+  <button class="btn" type="button" data-surprise>{ICONS["dice"]}Surprise me</button>
+</dialog>"""
+
 
 def games_page(data):
     studio = data["studio"]
     games = data["games"]
     free = data["web"]["free_levels"]
-    count = {s: sum(1 for g in games if catalog_status(g) == s) for s in STATUS_LABEL}
-    filters = [("all", "All", len(games)), ("web-release", "Web releases", count["web-release"]),
-               ("closed-testing", "Play early", count["closed-testing"]),
-               ("published", "Google Play", count["published"]), ("development", "In the works", count["development"])]
-    buttons = "".join(
-        f'<button type="button" class="chip" data-filter="{key}" aria-pressed="{str(key == "all").lower()}">'
-        f'{label} <span>{n}</span></button>' for key, label, n in filters if n)
     catalog = [g for g in games if "catalog_position" not in g]
     positioned = sorted((g for g in games if "catalog_position" in g), key=lambda g: g["catalog_position"])
     for g in positioned:
         catalog.insert(g["catalog_position"] - 1, g)
-    cards = "\n".join(card(studio, g, free) for g in catalog)
+    features = [showcase(studio, g, free, i) for i, g in enumerate(catalog)]
+    tabs = "".join(
+        f'<a href="#show-{e(g["slug"])}"><img src="{links(studio, g)["icon"]}" width="44" height="44" alt="">'
+        f'<span>{e(g["name"])}</span></a>' for g in catalog)
     early = ""
-    if count["closed-testing"]:
-        early = f"""<aside class="early" data-early>
-  {ICONS['flask']}
-  <h3>Play early</h3>
-  <p>Help test the next Android release before it lands on Google Play.</p>
-  <ol>
-    <li>Join the testers group</li>
-    <li>Opt in on Google Play</li>
-    <li>Install and play</li>
-  </ol>
-  <a class="btn btn-primary" href="{studio['base']}/test/">Become a tester {ICONS['arrow']}</a>
+    if any(g["status"] == "closed-testing" for g in games):
+        early = f"""<aside class="early wrap">
+  <div><h2>Play early</h2><p>Test new Android games before they launch on Google Play.</p></div>
+  <a class="btn" href="{studio['base']}/test/">Become a tester {ICONS['arrow']}</a>
 </aside>"""
 
-    body = f"""<section class="landscape" aria-labelledby="hero-title">
-  <div class="valley">
-    <div class="breeze" aria-hidden="true"><i></i><i></i><i></i></div>
-    <button type="button" class="kitten" data-pet aria-label="Pet the cat">{ICONS['heart']}</button>
-  </div>
-  <div class="wrap">
-    <h1 id="hero-title">Small games.<br><span>Big fun.<i class="sparkles" aria-hidden="true"></i></span></h1>
-    <p>Handcrafted puzzle and arcade games for your browser and Android.</p>
-    <div class="hero-buttons">
-      <a class="btn explore" href="#games">{ICONS['pad']}Explore games</a>
-      <button class="btn surprise" type="button" data-surprise hidden>{ICONS['dice']}Surprise me</button>
-    </div>
-  </div>
-</section>
-<section class="catalog" id="games" aria-labelledby="games-title">
-  <div class="wrap">
-    <div class="catalog-head">
-      <h2 id="games-title">{ICONS['controller']}Our games</h2>
-      <div class="filters" role="group" aria-label="Filter games">{buttons}</div>
-    </div>
-    <div class="grid" data-grid>
-{cards}
+    body = f"""<h1 class="sr-only">Games by Brainnova Studio</h1>
+{features[0]}
+<nav class="game-index" id="games" aria-label="Jump to a game"><div class="wrap">{tabs}</div></nav>
+{"".join(features[1:])}
 {early}
-    </div>
-  </div>
-</section>
+{game_finder(studio, catalog)}
 <dialog class="sheet" data-sheet aria-labelledby="sheet-title"><div class="sheet-body" data-sheet-body></div></dialog>"""
     public = [{k: g[k] for k in ("slug", "name", "tagline", "blurb", "hint", "status", "dates", "facts")}
               | {"links": links(studio, g), "shots": g["_shots"], "web_release": g.get("web_release", False)} for g in games]
     scripts = f'<script>window.BN_GAMES={json.dumps(public, separators=(",", ":"))};</script>'
-    extra = f"""<meta property="og:image" content="{studio['origin']}{A('day.webp')}">
-<link rel="stylesheet" href="{A('library.css')}">
-<style>.valley {{background-image:url("{A('day.webp')}")}} [data-theme="dark"] .valley {{background-image:url("{A('night.webp')}")}}</style>"""
+    preview = next((g["_shots"][0] for g in catalog if g["_shots"]), A("logo.svg"))
+    extra = f"""<meta property="og:image" content="{studio['origin']}{preview}">
+<link rel="stylesheet" href="{A('library.css')}">"""
     return page(studio, "Games · Brainnova Studio", "Play Brainnova Studio’s puzzle and arcade games in your browser or on Android.",
                 f"{studio['base']}/games/", "games", body, scripts, extra)
 
@@ -467,12 +457,9 @@ def game_page(data, g, bundle):
     docs.append(f'<a class="btn btn-ghost" href="mailto:{e(studio["support"])}?subject={e(g["name"])}">Support</a>')
     if s == "closed-testing":
         docs.insert(0, f'<a class="btn btn-ghost" href="{L["test"]}">Become a tester</a>')
-    cover = cover_url(studio, g)
-    art = (f'<img class="gp-cover" src="{cover}" alt="" width="896" height="504">' if cover else
-           f'<img class="gp-icon" src="{L["icon"]}" alt="" width="168" height="168">')
     body = f"""<section class="gp-hero game-detail">
   <div class="wrap">
-    {art}
+    <img class="gp-icon" src="{L['icon']}" alt="" width="168" height="168">
     <div>
       <span class="badge badge-{status}"><i></i>{STATUS_LABEL[status]}</span>
       <h1>{e(g['name'])}</h1>
@@ -497,7 +484,7 @@ def game_page(data, g, bundle):
   </div>
 </section>"""
     robots = "noindex" if s == "development" and not g.get("web_release") else ""
-    extra = f'<meta property="og:image" content="{studio["origin"]}{cover or L["icon"]}">'
+    extra = f'<meta property="og:image" content="{studio["origin"]}{g["_shots"][0] if g["_shots"] else L["icon"]}">'
     return page(studio, f"{g['name']} · Brainnova Studio", f"{g['name']}: {g['tagline']} {g['blurb']}",
                 L["page"], "games", body, extra_head=extra, robots=robots)
 
@@ -966,10 +953,12 @@ def build():
     bundles = {g["slug"]: place_bundle(data, g, engines) for g in data["games"]}
     WARM[:] = warm_list(engines)
     for g in data["games"]:
-        shots = [f"{studio['base']}/media/{g['slug']}/{s}" for s in g.get("shots", [])]
-        if not shots:
-            imgs = sorted((DIST / "games" / g["slug"] / "images").glob("*.jpg")) if (DIST / "games" / g["slug"] / "images").exists() else []
-            shots = [f"{studio['base']}/games/{g['slug']}/images/{p.name}" for p in imgs]
+        # Keep the selected marketing shots first, then include the rest of the build gallery.
+        selected = g.get("shots", [])
+        shots = [f"{studio['base']}/media/{g['slug']}/{name}" for name in selected]
+        for image in sorted((DIST / "games" / g["slug"] / "images").glob("*.jpg")):
+            if image.name not in selected and image.name not in g.get("exclude_shots", []):
+                shots.append(f"{studio['base']}/games/{g['slug']}/images/{image.name}")
         g["_shots"] = shots
 
     write("index.html", redirect(f"{studio['base']}/games/"))

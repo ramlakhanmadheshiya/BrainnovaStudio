@@ -26,7 +26,7 @@
     {
       "slug": "single-shot",
       "name": "Single Shot",
-      "summary": "Bounce one orb off the walls and clear every target in a single shot.",
+      "summary": "Aim, release, and bounce one orb off the walls to clear every target in a single shot.",
       "tagline": "A quiet ricochet puzzle.",
       "blurb": "Drag to aim, release, and bank one orb off the walls to pop every target in the room. You get one shot. 360 hand-tuned rooms in nine chapters, each with its own colours, music and one new idea.",
       "hint": "Drag to aim. Every wall is a second chance.",
@@ -48,9 +48,9 @@
         "One shot each"
       ],
       "shots": [
+        "prism.jpg",
         "dawn.jpg",
         "glass.jpg",
-        "prism.jpg",
         "chapters.jpg"
       ],
       "aliases": [
@@ -82,7 +82,15 @@
         "Themed grids",
         "8 chapters, 8 ideas"
       ],
-      "shots": [],
+      "shots": [
+        "play.jpg",
+        "chapters.jpg",
+        "levels.jpg"
+      ],
+      "exclude_shots": [
+        "home.jpg",
+        "shop.jpg"
+      ],
       "aliases": [
         "word-lantern",
         "wordlantern",
@@ -114,10 +122,10 @@
         "Light and dark themes"
       ],
       "shots": [
-        "home.jpg",
         "path.jpg",
         "bank.jpg",
-        "pair.jpg"
+        "pair.jpg",
+        "home.jpg"
       ],
       "web_release": true,
       "catalog_position": 3
@@ -146,7 +154,11 @@
         "9 chapters",
         "Mirrored moves"
       ],
-      "shots": [],
+      "shots": [
+        "play.jpg",
+        "kaleido.jpg",
+        "turn.jpg"
+      ],
       "aliases": [
         "mirror-lock"
       ],
@@ -177,7 +189,11 @@
         "500 levels",
         "10 chapters"
       ],
-      "shots": [],
+      "shots": [
+        "02_fit.jpg",
+        "03_paint.jpg",
+        "05_pegs.jpg"
+      ],
       "aliases": [
         "corral",
         "snugfit"
