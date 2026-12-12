@@ -64,7 +64,7 @@ def load():
     data["games"].sort(key=lambda g: (ORDER[g["status"]], -datetime.date.fromisoformat(g["_date"]).toordinal()))
     for a in data.setdefault("apps", []):
         assert a["status"] in STATUSES, f"{a['slug']}: unknown status {a['status']!r}"
-        assert (ROOT / "media" / a["slug"] / "icon.svg").exists(), f"{a['slug']}: media/{a['slug']}/icon.svg missing"
+        assert (ROOT / "media" / a["slug"] / a.get("icon", "icon.svg")).is_file(), f"{a['slug']}: missing app icon"
         d = a["dates"]
         a["_date"] = d.get("published") or d.get("testing") or d["started"]
     data["apps"].sort(key=lambda a: (ORDER[a["status"]], -datetime.date.fromisoformat(a["_date"]).toordinal()))
@@ -114,13 +114,14 @@ def links(studio, g):
 def app_links(studio, a):
     base = studio["base"]
     pkg = a["package"]
+    icon = a.get("icon", "icon.svg")
     return {
         "store": f"https://play.google.com/store/apps/details?id={pkg}",
         "page": f"{base}/Apps/{a['slug']}/",
         "help": f"{base}/Apps/{a['slug']}/help/",
         "privacy": f"{base}/Apps/{a['slug']}/privacy/",
         "apk": a.get("apk_url") or "",
-        "icon": f"{base}/media/{a['slug']}/icon.svg?v={short_hash(ROOT / 'media' / a['slug'] / 'icon.svg')}",
+        "icon": f"{base}/media/{a['slug']}/{icon}?v={short_hash(ROOT / 'media' / a['slug'] / icon)}",
     }
 
 ICONS = {
@@ -224,14 +225,14 @@ def footer(studio):
     year = datetime.date.today().year
     return f"""<footer class="foot">
   <div class="wrap foot-inner">
-    <div class="foot-brand">{LOGO}<div><strong>{e(studio['name'])}</strong><span>Puzzle and arcade games for Android and the web, made by {e(studio['owner'])}.</span></div></div>
+    <div class="foot-brand">{LOGO}<div><strong>{e(studio['name'])}</strong><span>Apps and games for Android and the web, made by {e(studio['owner'])}.</span></div></div>
     <nav class="foot-links" aria-label="Footer">
       <a href="{base}/games/">Games</a>
       <a href="{base}/Apps/">Apps</a>
       <a href="{base}/test/">Play early</a>
       <a href="mailto:{e(studio['support'])}">{e(studio['support'])}</a>
     </nav>
-    <p class="foot-copy">© {year} {e(studio['owner'])}. Made with Godot. Google Play is a trademark of Google LLC.</p>
+    <p class="foot-copy">© {year} {e(studio['owner'])}. Games made with Godot. Google Play is a trademark of Google LLC.</p>
   </div>
 </footer>"""
 
@@ -243,7 +244,7 @@ WARM = []
 
 def page(studio, title, desc, path, active, body, scripts="", extra_head="", robots=""):
     is_library = path == f"{studio['base']}/games/"
-    gallery = f"""<dialog class="viewer" aria-label="Game screenshots" data-viewer>
+    gallery = f"""<dialog class="viewer" aria-label="Screenshots" data-viewer>
   <button class="nav-button" type="button" aria-label="Close screenshot" data-dismiss>×</button>
   <img alt="">
   <div>
@@ -252,7 +253,7 @@ def page(studio, title, desc, path, active, body, scripts="", extra_head="", rob
     <button class="nav-button" type="button" aria-label="Next screenshot" data-next>{ICONS['arrow']}</button>
   </div>
 </dialog>""" if is_library or 'data-gallery' in body else ""
-    warm = f'<script>window.BN_WARM={json.dumps(WARM)};window.BN_SW="{SW()}";</script>' if WARM else ""
+    warm = f'<script>window.BN_WARM={json.dumps(WARM)};window.BN_SW="{SW()}";</script>' if WARM and active == "games" else ""
     return f"""{head(studio, title, desc, path, extra_head, robots)}
 <body class="{'library' if is_library else 'studio'}">
 {nav(studio, active, is_library)}
@@ -334,19 +335,23 @@ def style_vars(g, i=None):
     return f"--g-bg:{c['bg']};--g-accent:{c['accent']};--g-glow:{c['glow']}{extra}"
 
 
-def showcase(studio, g, free, index):
-    L = links(studio, g)
-    slug, name = e(g["slug"]), e(g["name"])
-    title = name if catalog_status(g) == "development" else f'<a href="{L["page"]}">{name}</a>'
-    facts = "".join(f'<li>{e(fact)}</li>' for fact in g["facts"][:2])
+def screen_stack(name, sources, icon, index=0):
     shots = []
-    for i, src in enumerate(g["_shots"]):
+    for i, src in enumerate(sources):
         loading = "eager" if index == 0 and i < 3 else "lazy"
         hidden = " hidden" if i >= 3 else ""
         shots.append(f'<a class="screen" href="{e(src)}"{hidden}>'
                      f'<img src="{e(src)}" alt="{name} screenshot {i + 1}" width="562" height="1000" loading="{loading}"></a>')
     if not shots:
-        shots.append(f'<img class="fallback-icon" src="{L["icon"]}" alt="">')
+        shots.append(f'<img class="fallback-icon" src="{icon}" alt="">')
+    return f'<div class="screens" data-gallery>{"".join(shots)}</div>'
+
+
+def showcase(studio, g, free, index):
+    L = links(studio, g)
+    slug, name = e(g["slug"]), e(g["name"])
+    title = name if catalog_status(g) == "development" else f'<a href="{L["page"]}">{name}</a>'
+    facts = "".join(f'<li>{e(fact)}</li>' for fact in g["facts"][:2])
     return f"""<section class="showcase game" id="show-{slug}" data-slug="{slug}" aria-labelledby="title-{slug}"
     style="{style_vars(g)}">
   <div class="wrap feature-inner">
@@ -357,7 +362,7 @@ def showcase(studio, g, free, index):
       <ul class="game-facts">{facts}</ul>
       {actions(studio, g, free)}
     </div>
-    <div class="screens" data-gallery>{"".join(shots)}</div>
+    {screen_stack(name, g["_shots"], L["icon"], index)}
   </div>
 </section>"""
 
@@ -509,103 +514,143 @@ def doc_page(data, g, kind, raw):
     return page(studio, f"{title} · {g['name']} · Brainnova Studio", f"{g['name']}: {title.lower()}.", L[kind], "games", body)
 
 
+def feature_head(studio, preview):
+    return f"""<meta property="og:image" content="{e(studio['origin'] + preview)}">
+<link rel="stylesheet" href="{A('library.css')}">
+<link rel="stylesheet" href="{A('features.css')}">"""
+
+
+def handoff(url, heading, hint):
+    return f"""<div class="handoff" data-qr="{e(url)}" hidden>
+  <div class="qr" data-qr-box role="img" aria-label="QR code for {e(url)}"></div>
+  <div><h3>{e(heading)}</h3><p>{e(hint)}</p></div>
+</div>"""
+
+
 def test_steps(studio, g):
     L = links(studio, g)
-    return f"""<ol class="steps" data-steps="{e(g['slug'])}">
-  <li class="step" data-step="group">
-    <span class="step-n"><b>1</b>{ICONS['check']}</span>
-    <div><h3>Join the testers group</h3>
-      <p>Use the Google account that's signed in to your Play Store. On a phone, Google may ask you to switch to the desktop site to show the Join button.</p>
-      <a class="btn btn-primary" href="{L['group']}" target="_blank" rel="noopener" data-done>Join the group</a></div>
-  </li>
-  <li class="step" data-step="optin">
-    <span class="step-n"><b>2</b>{ICONS['check']}</span>
-    <div><h3>Opt in to {e(g['name'])}</h3>
-      <p>Tap <em>Become a tester</em> on the page that opens. If it says the test isn't available, give Google a few minutes to see you joined, then try again.</p>
-      <a class="btn btn-primary" href="{L['optin']}" target="_blank" rel="noopener" data-done>Opt in</a></div>
-  </li>
-  <li class="step" data-step="install">
-    <span class="step-n"><b>3</b>{ICONS['check']}</span>
-    <div><h3>Install from Google Play</h3>
-      <p>Keep it installed for two weeks and play now and then. That's what lets {e(g['name'])} launch for everyone.</p>
-      <a class="btn btn-primary" href="{L['store']}" target="_blank" rel="noopener" data-done>{ICONS['gplay']}<span>Install</span></a></div>
-  </li>
-</ol>"""
+    name = e(g["name"])
+    url = studio["origin"] + L["test"]
+    steps = [
+        ("group", "Join the testers group", "Open Google Groups and choose <strong>Join group</strong>. If the button is missing on your phone, try the desktop site.",
+         "Google Groups", ICONS["external"]),
+        ("optin", f"Opt in to {name}", "Select <strong>Become a tester</strong>. It can take a few minutes for Google to recognize your group membership.",
+         "Open invitation", ICONS["external"]),
+        ("install", "Install and play", "After opting in, open Google Play with the same account and install the game. Keep it installed for two weeks and play a few times.",
+         "Google Play", ICONS["gplay"]),
+    ]
+    rows = []
+    for i, (key, title, copy, label, icon) in enumerate(steps, 1):
+        target = L["store" if key == "install" else key]
+        rows.append(f"""<li class="step">
+      <span class="step-n" aria-hidden="true">{i}</span>
+      <div><h3>{title}</h3><p>{copy}</p>
+        <div class="step-controls">
+          <a class="btn" href="{target}" target="_blank" rel="noopener">{label} {icon}</a>
+          <label><input type="checkbox" data-step="{key}" aria-label="Mark step {i} as done">Done</label>
+        </div>
+      </div>
+    </li>""")
+    return f"""<section class="wrap enrollment" id="join" aria-labelledby="join-title" data-steps="{e(g['slug'])}">
+  <div class="join-intro">
+    <h2 id="join-title">Join the test</h2>
+    <p>Use the same Google account for all three steps. Check them off as you go.</p>
+    <div class="progress" aria-live="polite"><div class="bar"><i data-progress></i></div><p data-progress-text>0 of 3 done</p></div>
+    {handoff(url + "#join", "Open on Android", "Scan with your phone to follow these steps there.")}
+  </div>
+  <ol class="steps">{"".join(rows)}</ol>
+</section>
+<section class="wrap questions" aria-labelledby="faq-title">
+  <div class="faq">
+    <h2 id="faq-title">Common questions</h2>
+    <details><summary>Does testing cost anything?</summary><p>Testing is free. Google Play delivers updates while you’re enrolled.</p></details>
+    <details><summary>Can I play on iPhone or iPad?</summary><p>The Google Play test is for Android. On iPhone, iPad and Mac, you can <a href="{L['play']}">play {name} in your browser</a>.</p></details>
+    <details><summary>Why can’t I find the game on Google Play?</summary><p>Sign in with the Google account you used to join the testers group. Check that you accepted <a href="{L['optin']}" target="_blank" rel="noopener">the invitation</a> before opening the store link. If the page is still unavailable after a few minutes, <a href="mailto:{e(studio['support'])}">contact the studio</a>.</p></details>
+    <details><summary>How do I send feedback?</summary><p>Email <a href="mailto:{e(studio['support'])}">{e(studio['support'])}</a> or leave private feedback on the game’s Google Play page.</p></details>
+    <details><summary>Can I leave the test?</summary><p>Yes. Open <a href="{L['optin']}" target="_blank" rel="noopener">the invitation</a> and choose to leave the test.</p></details>
+  </div>
+  <div class="invite">
+    <h2>Invite a friend</h2>
+    <p>Share the Android test for {name}.</p>
+    <div class="invite-row">
+      <input readonly value="{e(url)}" aria-label="Invite link" data-invite>
+      <button class="btn solid" type="button" data-share data-title="Play {name} early" data-text="{e(g['tagline'])} Try it on Android.">{ICONS['share']} Share</button>
+    </div>
+  </div>
+</section>"""
+
+
+def test_feature(studio, g, *, inline, index=0):
+    L = links(studio, g)
+    name = e(g["name"])
+    shots = list(g["_shots"])
+    # Put the second scene in front so the tester page shows another level.
+    if len(shots) > 1:
+        shots[0], shots[1] = shots[1], shots[0]
+    title = "<h1>Play early</h1>" if inline else f'<h2>{name}</h2>'
+    label = name if inline else "Closed testing"
+    target = "#join" if inline else L["test"]
+    return f"""<section class="showcase trial in-view" style="{style_vars(g)}">
+  <div class="wrap feature-inner">
+    <div class="intro">
+      <a class="identity" href="{L['page']}"><img class="app-icon" src="{L['icon']}" alt="" width="72" height="72">{label}</a>
+      {title}
+      <p>{e(g.get("summary") or g["tagline"])} Help test {name} before it launches on Google Play.</p>
+      <ul class="game-facts"><li>Android</li><li>Free to join</li><li>14 days</li></ul>
+      <div class="play-options">
+        <a class="btn solid" href="{target}">Start testing {ICONS['arrow']}</a>
+        <a class="btn outline" href="{L['page']}">Game details</a>
+      </div>
+    </div>
+    {screen_stack(name, shots, L["icon"], index)}
+  </div>
+</section>"""
 
 
 def test_game_page(data, g):
     studio = data["studio"]
     L = links(studio, g)
-    path = L["test"]
-    s = g["status"]
     if catalog_status(g) == "web-release":
         return redirect(L["page"])
-    if s == "closed-testing":
-        main = f"""<div class="handoff only-desktop reveal" data-qr="{e(studio['origin'] + path)}">
-  <div class="qr" data-qr-box aria-label="QR code for this page"></div>
-  <div><h3>Testing happens on Android</h3><p>Scan this with your Android phone to open this page there, or follow the steps with the same Google account.</p></div>
-</div>
-{test_steps(studio, g)}
-<div class="progress reveal" aria-live="polite"><div class="bar"><i data-progress></i></div><p data-progress-text>0 of 3 done</p></div>
-<section class="invite reveal" aria-labelledby="invite-title">
-  <h2 id="invite-title">Bring a friend</h2>
-  <p>A game needs a dozen testers to launch. Every friend you bring counts.</p>
-  <div class="invite-row"><input readonly value="{e(studio['origin'] + path)}" aria-label="Invite link" data-invite>
-  <button class="btn btn-primary" type="button" data-share data-title="Play {e(g['name'])} early" data-text="{e(g['tagline'])} Play it early on Android:">{ICONS['share']}<span>Share</span></button></div>
-</section>
-<section class="faq reveal" aria-labelledby="faq-title">
-  <h2 id="faq-title">Good to know</h2>
-  <details><summary>Is it free?</summary><p>Yes. Testing is free, and your progress carries over when the game launches. Updates arrive through Google Play like any app.</p></details>
-  <details><summary>iPhone or iPad?</summary><p>Testing is on Android only. On iPhone, iPad and Mac you can play the whole game in your browser instead: <a href="{L['play']}">play {e(g['name'])} in the browser</a>.</p></details>
-  <details><summary>The opt-in page says the test isn't available</summary><p>Google can take a few minutes to register new group members. Wait a moment and try again with the same account.</p></details>
-  <details><summary>How do I send feedback?</summary><p>Write to <a href="mailto:{e(studio['support'])}">{e(studio['support'])}</a>, or leave private feedback on the game's Google Play page.</p></details>
-  <details><summary>Can I leave?</summary><p>Any time: open the opt-in link again and leave the test, or just uninstall the game.</p></details>
-</section>"""
-        lede = f"{e(g['tagline'])} It's in closed testing on Google Play. Three steps and it's on your phone."
-        h1 = f"Play {e(g['name'])} early"
-    elif s == "published":
-        main = f'<p class="center reveal"><a class="btn btn-primary btn-lg" href="{L["store"]}">{ICONS["gplay"]}<span>Get it on Google Play</span></a></p>'
-        lede = f"Testing is over: {e(g['name'])} is out for everyone. Thank you, testers."
-        h1 = f"{e(g['name'])} is out"
+    if g["status"] == "closed-testing":
+        body = test_feature(studio, g, inline=True) + test_steps(studio, g)
+        if sum(game["status"] == "closed-testing" for game in data["games"]) > 1:
+            body += f'<nav class="wrap more-tests"><a class="btn" href="{studio["base"]}/test/">All tests</a></nav>'
     else:
-        main = f'<p class="center reveal"><a class="btn btn-glass btn-lg" href="{studio["base"]}/games/">{ICONS["arrow"]}<span>See all games</span></a></p>'
-        lede = f"{e(g['name'])} is still being made. Testing opens here as soon as it's ready."
-        h1 = f"{e(g['name'])} is coming"
-    body = f"""<section class="test-hero" style="{style_vars(g)}">
-  <div class="wrap narrow">
-    <a class="back" href="{studio['base']}/test/">{ICONS['arrow']}<span>All tests</span></a>
-    <img class="test-icon reveal" src="{L['icon']}" alt="" width="120" height="120">
-    <span class="badge badge-{s} reveal"><i></i>{STATUS_LABEL[s]}</span>
-    <h1 class="reveal">{h1}</h1>
-    <p class="lede reveal">{lede}</p>
-  </div>
-</section>
-<section class="test-main"><div class="wrap narrow">
-{main}
+        if g["status"] == "published":
+            title = f"{e(g['name'])} is out"
+            copy = "Testing is complete. Thank you for playing!"
+            action = slot_store(g, L)
+        else:
+            title = f"{e(g['name'])} is in development"
+            copy = "Testing will open here when the game is ready."
+            action = f'<a class="btn solid" href="{studio["base"]}/games/">See all games {ICONS["arrow"]}</a>'
+        body = f"""<section class="test-hero"><div class="wrap narrow">
+  <img class="app-icon" src="{L['icon']}" width="80" height="80" alt="">
+  <h1>{title}</h1><p class="lede">{copy}</p>{action}
+  <a href="{studio['base']}/test/">All tests</a>
 </div></section>"""
-    extra = f'<meta property="og:image" content="{studio["origin"]}{L["icon"]}">'
     return page(studio, f"{g['name']} · Play early · Brainnova Studio", f"Play {g['name']} early on Android. {g['tagline']}",
-                path, "test", body, extra_head=extra)
+                L["test"], "test", body, extra_head=feature_head(studio, L["icon"]))
 
 
 def test_index_page(data):
     studio = data["studio"]
     testing = [g for g in data["games"] if g["status"] == "closed-testing"]
-    if testing:
-        rows = "".join(f"""<a class="test-row reveal" href="{links(studio, g)['test']}" style="{style_vars(g)}">
-  <img src="{links(studio, g)['icon']}" alt="" width="72" height="72"><div><h3>{e(g['name'])}</h3><p>{e(g['tagline'])}</p></div>{ICONS['arrow']}</a>""" for g in testing)
+    if len(testing) == 1:
+        body = test_feature(studio, testing[0], inline=True) + test_steps(studio, testing[0])
+    elif testing:
+        body = '<h1 class="wrap test-title">Play early</h1>' + "".join(
+            test_feature(studio, g, inline=False, index=i) for i, g in enumerate(testing))
     else:
-        rows = '<p class="center">No game is in testing right now. The next one is on its way.</p>'
-    body = f"""<section class="test-hero">
-  <div class="wrap narrow">
-    <p class="eyebrow reveal">Closed testing</p>
-    <h1 class="reveal">Play early</h1>
-    <p class="lede reveal">Every Brainnova game spends two weeks with testers before it reaches Google Play. Pick a game, join in three steps, and help it launch. It's free, on Android.</p>
-  </div>
-</section>
-<section class="test-main"><div class="wrap narrow"><div class="test-list">{rows}</div></div></section>"""
+        body = f"""<section class="test-hero"><div class="wrap narrow">
+  <h1>Play early</h1>
+  <p class="lede">There are no open Android tests right now.</p>
+  <a class="btn solid" href="{studio['base']}/games/">Explore games {ICONS['arrow']}</a>
+</div></section>"""
+    preview = testing[0]["_shots"][0] if testing and testing[0]["_shots"] else A("logo.svg")
     return page(studio, "Play early · Brainnova Studio", "Test Brainnova Studio games on Android before they launch.",
-                f"{studio['base']}/test/", "test", body)
+                f"{studio['base']}/test/", "test", body, extra_head=feature_head(studio, preview))
 
 
 def play_page(data, g, bundle, engines):
@@ -819,107 +864,116 @@ def place_bundle(data, g, engines):
 
 # --------------------------------------------------------------------------- build
 
-def apps_page(data):
-    studio = data["studio"]
-    apps = data.get("apps", [])
-    cards = []
-    for i, a in enumerate(apps):
-        L = app_links(studio, a)
-        s = a["status"]
-        facts = "".join(f"<li>{e(f)}</li>" for f in a.get("facts", []))
-        primary = (
-            f'<a class="btn btn-primary" href="{L["store"]}" rel="noopener">{ICONS["gplay"]}<span>Google Play</span></a>'
-            if s == "published"
-            else (
-                f'<a class="btn btn-primary" href="{e(L["apk"])}" download>{ICONS["download"]}<span>Download APK</span></a>'
-                if L["apk"]
-                else f'<span class="btn btn-primary is-off" aria-disabled="true">{ICONS["hammer"]}<span>Coming soon</span></span>'
-            )
-        )
-        secondary = f'<a class="btn btn-glass" href="{L["help"]}">{ICONS["info"]}<span>How to use</span></a>'
-        more = f'<a class="btn btn-ghost" href="{L["page"]}">{ICONS["arrow"]}<span>Details</span></a>'
-        cards.append(f"""<article class="game reveal" data-status="{s}" data-slug="{e(a['slug'])}" style="{style_vars(a, i)}">
-  <div class="game-media">
-    <img class="game-icon" src="{L['icon']}" alt="" width="112" height="112" loading="lazy" decoding="async">
-  </div>
-  <div class="game-body">
-    <div class="game-head">
-      <h3><a href="{L['page']}">{e(a['name'])}</a></h3>
-      <span class="badge badge-{s}"><i></i>{STATUS_LABEL[s]}</span>
+def memory_sample(icon):
+    return f"""<div class="sample">
+  <noscript><img class="app-icon" src="{icon}" alt=""></noscript>
+  <div data-memory hidden role="group" aria-label="Memory Match demo">
+    <div class="demo-title">
+      <h3>Memory Match <span>Demo</span></h3>
+      <button class="nav-button" type="button" data-shuffle aria-label="Restart Memory Match" title="Restart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 4v6h6M3.4 10a9 9 0 1 1 1 7"/>
+        </svg>
+      </button>
     </div>
-    <p class="game-tagline">{e(a['tagline'])}</p>
-    <ul class="facts">{facts}</ul>
-    <p class="game-date">{date_line(a)}</p>
-    <div class="actions">{primary}{secondary}{more}</div>
+    <div class="tiles"></div>
+    <p role="status" aria-live="polite"></p>
   </div>
-</article>""")
-    body = f"""<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero-inner">
-    <p class="eyebrow">Brainnova Studio</p>
-    <h1 id="hero-title">Apps</h1>
-    <p class="lede">Thoughtful utility and parental focus apps for Android, crafted to stay offline, fast, and respectful of your privacy.</p>
-    <ul class="stats"><li><b>{len(apps)}</b> Android {"app" if len(apps) == 1 else "apps"}</li></ul>
-  </div>
-</section>
-<section class="catalog" aria-labelledby="apps-title">
-  <div class="wrap">
-    <div class="catalog-head"><h2 id="apps-title">All apps</h2></div>
-    <div class="grid">{''.join(cards)}</div>
+</div>"""
+
+
+def app_download(a, L):
+    if a["status"] == "published":
+        return f'<a class="btn solid" href="{L["store"]}">{ICONS["gplay"]} Google Play</a>'
+    if not L["apk"]:
+        return '<span class="btn is-off" aria-disabled="true">Coming soon</span>'
+    release = f' data-release="{e(a["release_info"])}"' if a.get("release_info") else ""
+    version = f'<small>Android · v{e(a["version"])}</small>' if a.get("version") else ""
+    return f'<a class="btn solid" href="{e(L["apk"])}"{release} download>{ICONS["download"]}<span>Download APK{version}</span></a>'
+
+
+def app_feature(studio, a, index=0, *, detail=False):
+    L = app_links(studio, a)
+    name, slug = e(a["name"]), e(a["slug"])
+    facts = "".join(f'<li>{e(f)}</li>' for f in a.get("facts", []))
+    title = f'<h1>{name}</h1>' if detail else f'<h2><a href="{L["page"]}">{name}</a></h2>'
+    more = (f'<a class="btn details" href="{L["privacy"]}">Privacy {ICONS["arrow"]}</a>' if detail else
+            f'<a class="btn details" href="{L["page"]}">Details {ICONS["arrow"]}</a>')
+    copy = a["blurb"] if detail else (a.get("summary") or a["tagline"])
+    if detail and a.get("guide"):
+        visual = app_guide(studio, a, compact=True)
+    elif a.get("demo") == "memory":
+        visual = memory_sample(L["icon"])
+    else:
+        shots = [f"{studio['base']}/media/{slug}/{shot}" for shot in a.get("shots", [])]
+        visual = screen_stack(name, shots, L["icon"], index)
+    return f"""<section class="showcase utility in-view" id="{slug}" style="{style_vars(a)}">
+  <div class="wrap feature-inner">
+    <div class="intro">
+      <div class="identity"><img class="app-icon" src="{L['icon']}" alt="" width="76" height="76">
+        <span class="badge badge-{a['status']}"><i></i>{STATUS_LABEL[a['status']]}</span>
+      </div>
+      {title}
+      <p>{e(copy)}</p>
+      <ul class="game-facts">{facts}</ul>
+      <div class="play-options">
+        {app_download(a, L)}
+        <a class="btn outline" href="{L['help']}">How to use</a>
+        {more}
+      </div>
+    </div>
+    {visual}
   </div>
 </section>"""
+
+
+def app_guide(studio, a, *, compact=False):
+    if not a.get("guide"):
+        return ""
+    layout = "guide compact" if compact else "wrap guide"
+    privacy = "" if compact else f'<a href="{app_links(studio, a)["privacy"]}">Privacy policy {ICONS["arrow"]}</a>'
+    steps = "".join(f'<li><h3>{e(title)}</h3><p>{e(copy)}</p></li>' for title, copy in a["guide"])
+    return f"""<section class="{layout}">
+  <div class="guide-heading"><h2>How it works</h2>{privacy}</div>
+  <ol>{steps}</ol>
+</section>"""
+
+
+def apps_page(data):
+    studio = data["studio"]
+    apps = data["apps"]
+    body = '<h1 class="sr-only">Apps by Brainnova Studio</h1>'
+    body += "".join(app_feature(studio, a, i) for i, a in enumerate(apps))
+    if len(apps) == 1:
+        body += app_guide(studio, apps[0])
+    elif not apps:
+        body = '<section class="test-hero"><h1>Apps</h1><p>No apps are available right now.</p></section>'
+    preview = app_links(studio, apps[0])["icon"] if apps else A("logo.svg")
     return page(studio, "Apps · Brainnova Studio", "Android utility and focus apps from Brainnova Studio.",
-                f"{studio['base']}/Apps/", "apps", body)
+                f"{studio['base']}/Apps/", "apps", body, extra_head=feature_head(studio, preview),
+                scripts=f'<script src="{A("apps.js")}" defer></script>')
 
 
 def app_detail_page(data, a):
     studio = data["studio"]
     L = app_links(studio, a)
-    s = a["status"]
-    facts = "".join(f"<li>{e(f)}</li>" for f in a.get("facts", []))
-    primary = (
-        f'<a class="btn btn-primary" href="{L["store"]}" rel="noopener">{ICONS["gplay"]}<span>Google Play</span></a>'
-        if s == "published"
-        else (
-            f'<a class="btn btn-primary" href="{e(L["apk"])}" download>{ICONS["download"]}<span>Download APK</span></a>'
-            if L["apk"]
-            else f'<span class="btn btn-primary is-off" aria-disabled="true">{ICONS["hammer"]}<span>Coming soon</span></span>'
-        )
-    )
-    apk = (f'<a class="gp-apk" href="{e(L["apk"])}" download>{ICONS["download"]}Direct Android APK · Package {e(a["package"])}</a>' if L["apk"] else "")
-    docs = [
-        f'<a class="btn btn-ghost" href="{L["help"]}">How to use &amp; Help</a>',
-        f'<a class="btn btn-ghost" href="{L["privacy"]}">Privacy Policy</a>',
-        f'<a class="btn btn-ghost" href="mailto:{e(studio["support"])}?subject={e(a["name"])}">Support</a>',
-    ]
-    body = f"""<section class="gp-hero" style="{style_vars(a)}">
-  <div class="aura" aria-hidden="true"></div>
-  <div class="wrap">
-    <img class="gp-icon" src="{L['icon']}" alt="" width="168" height="168">
-    <div>
-      <span class="badge badge-{s}"><i></i>{STATUS_LABEL[s]}</span>
-      <h1>{e(a['name'])}</h1>
-      <p class="lede">{e(a['tagline'])}</p>
-      <p class="game-date">{date_line(a)}</p>
-      <div class="actions">{primary}<a class="btn btn-glass" href="{L['help']}">{ICONS['info']}<span>How to use</span></a></div>
-      {apk}
-    </div>
+    body = app_feature(studio, a, detail=True)
+    body += f"""<section class="wrap app-info">
+  <div>
+    <h2>App details</h2>
+    <p>Started {nice_date(a["dates"]["started"])}{" · " + date_line(a) if a["status"] != "development" else ""}</p>
+    <p class="package">Android package · {e(a["package"])}</p>
+    <nav aria-label="App links">
+      <a href="{studio['base']}/Apps/">{ICONS['back']} All apps</a>
+      <a href="{L['help']}">Setup guide</a>
+      <a href="mailto:{e(studio['support'])}?subject={e(a['name'])}">Support {ICONS['external']}</a>
+    </nav>
   </div>
-</section>
-<section class="gp-main">
-  <div class="wrap">
-    <div class="gp-about reveal">
-      <div><h2>About</h2><p>{e(a['blurb'])}</p><ul class="facts">{facts}</ul></div>
-      <div class="gp-card">
-        <div><h3>Quick start</h3><p>{e(a.get('hint') or a['tagline'])}</p></div>
-        <div><h3>Journey</h3>{journey(a)}</div>
-      </div>
-    </div>
-    <div class="gp-links reveal">{''.join(docs)}</div>
-  </div>
+  {handoff(studio['origin'] + L["page"], "Open on Android", "Scan with your phone to open this app page and download it there.")}
 </section>"""
-    extra = f'<meta property="og:image" content="{studio["origin"]}{L["icon"]}">'
-    return page(studio, f"{a['name']} · Apps · Brainnova Studio", f"{a['name']}: {a['tagline']} {a['blurb']}",
-                L["page"], "apps", body, extra_head=extra)
+    return page(studio, f"{a['name']} · Apps · Brainnova Studio", f"{a['name']} · {a['tagline']} {a['blurb']}",
+                L["page"], "apps", body, extra_head=feature_head(studio, L["icon"]),
+                scripts=f'<script src="{A("apps.js")}" defer></script>')
 
 
 def app_doc_page(data, a, kind, raw):
@@ -964,7 +1018,9 @@ def build():
     write("index.html", redirect(f"{studio['base']}/games/"))
     write("games/index.html", games_page(data))
     write("Apps/index.html", apps_page(data))
-    write("apps/index.html", redirect(f"{studio['base']}/Apps/"))
+    # On case-insensitive filesystems the alias is the canonical directory.
+    if not (DIST / "apps").exists():
+        write("apps/index.html", redirect(f"{studio['base']}/Apps/"))
     write("test/index.html", test_index_page(data))
     write("404.html", not_found(data))
     for a in data.get("apps", []):

@@ -47,7 +47,7 @@
     border-radius: 23%;
     box-shadow: 0 3px 5px #1913240a, 0 12px 24px -8px #17132936;
 }
-.intro h2 {
+.intro :is(h1, h2) {
     font-size: clamp(60px, 6.35vw, 94px);
     font-weight: 660;
     line-height: 1.05;
@@ -244,7 +244,7 @@ html:not(.js) .details { display: none; }
 @media (max-width: 950px) {
     .library { --index-height: 82px; }
     .feature-inner, .showcase:nth-of-type(even) .feature-inner { grid-template-columns: 1fr 1fr; }
-    .intro h2 { font-size: 6.8vw; }
+    .intro :is(h1, h2) { font-size: 6.8vw; }
     .game-facts { margin: 12px 0 24px; }
     .game-index a { gap: 7px; font-size: 14px; }
     .game-index img { width: 32px; height: 32px; }
@@ -259,7 +259,7 @@ html:not(.js) .details { display: none; }
     }
     .showcase:nth-of-type(even) .intro { order: 0; }
     .intro { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
-    .intro h2 { font-size: clamp(44px, 12vw, 64px); margin: .36em 0 .26em; }
+    .intro :is(h1, h2) { font-size: clamp(44px, 12vw, 64px); margin: .36em 0 .26em; }
     .intro p { font-size: 17px; max-width: 22em; line-height: 1.42; text-wrap: balance; }
     .app-icon { width: 56px; }
     .game-facts { font-size: 13px; margin: 12px 0 22px; }

@@ -245,20 +245,18 @@
 	// ------------------------------------------------------------ tester steps
 	$$('[data-steps]').forEach((list) => {
 		const key = 'bn-steps-' + list.dataset.steps;
-		const done = new Set(store.get(key, []));
-		const steps = $$('.step', list);
-		const paint = () => {
-			steps.forEach((s) => s.classList.toggle('is-done', done.has(s.dataset.step)));
-			const bar = $('[data-progress]');
-			const txt = $('[data-progress-text]');
-			if (bar) bar.style.width = `${(done.size / steps.length) * 100}%`;
-			if (txt) txt.textContent = done.size === steps.length ? 'All set. Thank you for testing!' : `${done.size} of ${steps.length} done`;
-		};
-		steps.forEach((s) => $('[data-done]', s)?.addEventListener('click', () => {
-			done.add(s.dataset.step);
-			store.set(key, [...done]);
-			setTimeout(paint, 400);
-		}));
+		const saved = store.get(key, []);
+		const steps = $$('input[data-step]', list);
+		const bar = $('[data-progress]', list);
+		const txt = $('[data-progress-text]', list);
+		function paint() {
+			const done = steps.filter((step) => step.checked).map((step) => step.dataset.step);
+			bar.style.width = `${done.length / steps.length * 100}%`;
+			txt.textContent = done.length === steps.length ? 'All set. Thank you for testing!' : `${done.length} of ${steps.length} done`;
+			return done;
+		}
+		steps.forEach((step) => { step.checked = Array.isArray(saved) && saved.includes(step.dataset.step); });
+		list.addEventListener('change', () => store.set(key, paint()));
 		paint();
 	});
 
@@ -270,7 +268,11 @@
 			if (navigator.share) { await navigator.share(data); return; }
 			await navigator.clipboard.writeText(url);
 			toast('Link copied');
-		} catch (_) { /* cancelled */ }
+		} catch (err) {
+			if (err.name === 'AbortError') return;
+			$('[data-invite]')?.select();
+			toast('Select and copy the invite link');
+		}
 	}));
 	$$('[data-invite]').forEach((i) => i.addEventListener('focus', () => i.select()));
 
@@ -281,7 +283,8 @@
 			const q = window.qrcode(0, 'M');
 			q.addData(box.dataset.qr);
 			q.make();
-			holder.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+			holder.innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+			box.hidden = false;
 		});
 	}
 	if ($('[data-qr]') && platform !== 'android') {
