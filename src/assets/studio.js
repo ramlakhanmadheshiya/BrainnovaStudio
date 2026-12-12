@@ -100,7 +100,7 @@
 		const shots = (g.shots || []).map((s) => `<img src="${esc(g.links.icon.split('?')[0].replace('icon.svg', s))}" alt="" loading="lazy">`).join('');
 		const actions = opener && opener.closest('.game') ? $('.actions', opener.closest('.game')).cloneNode(true) : null;
 		if (actions) actions.querySelector('[data-details]')?.remove();
-		const live = g.status !== 'development';
+		const live = g.status !== 'development' || g.web_release;
 		sheet.style.cssText = `--g-bg:${g.colors.bg};--g-accent:${g.colors.accent};--g-glow:${g.colors.glow}`;
 		$('[data-sheet-body]', sheet).innerHTML = `
 			<div class="sheet-hero">

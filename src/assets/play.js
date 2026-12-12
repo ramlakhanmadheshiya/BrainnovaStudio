@@ -5,7 +5,7 @@
 // published by build.py from the game's latest build.
 // Rules (games.json decides the status, the device decides the rest):
 //
-//   status development       "Coming soon" card. ?preview plays it anyway (for you).
+//   status development       "Coming soon" card unless web_release is set. ?preview plays it anyway (for you).
 //   Android / Chromebook     never downloads the engine: a card sends them to Google Play,
 //                            or to the testing page while the game is in closed testing.
 //                            ?play lets Android through (for your own testing).
@@ -50,19 +50,24 @@
 		card.hidden = false;
 	}
 
-	const playCta = () => (g.status === 'published'
+	const androidPreview = g.status === 'development' && g.web_release;
+	const playCta = () => (androidPreview
+		? { href: L.page + '#android', label: 'Get the Android APK' }
+		: g.status === 'published'
 		? { href: 'https://play.google.com/store/apps/details?id=' + g.package, label: 'Get it on Google Play' }
 		: { href: L.test, label: 'Play early on Android' });
 
 	function gate() {
-		if (g.status === 'development' && !params.has('preview')) {
+		if (g.status === 'development' && !g.web_release && !params.has('preview')) {
 			showCard(`<p>${esc(g.name)} is still being made. It lands here as soon as it's ready.</p>
 				<a class="cta" href="${esc(C.studio.base)}/games/">See all games</a>`);
 			return true;
 		}
 		if (platform === 'android' && !params.has('play')) {
 			const cta = playCta();
-			const line = g.status === 'published'
+			const line = androidPreview
+				? `${esc(g.name)} is available as a direct Android download.`
+				: g.status === 'published'
 				? `${esc(g.name)} is on Google Play: it plays best as the app.`
 				: `${esc(g.name)} is in testing on Google Play. Join in three steps and play it before anyone else.`;
 			showCard(`<p>${line}</p><a class="cta" href="${esc(cta.href)}">${esc(cta.label)}</a>

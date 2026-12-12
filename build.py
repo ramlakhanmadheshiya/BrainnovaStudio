@@ -16,7 +16,7 @@ Everything is served under theramlakhan.com/BrainnovaStudio/:
 
 A game's "status" in games.json decides every button:
 
-    development     Coming soon. No browser play, no testing page link.
+    development     Coming soon. A game with web_release can ship on the web and as an APK before Google Play.
     closed-testing  Play early (testing page) + Play in browser.
     published       Get it on Google Play + Play in browser.
 
@@ -256,20 +256,31 @@ def page(studio, title, desc, path, active, body, scripts="", extra_head="", rob
 
 # --------------------------------------------------------------------------- the buttons
 
-STATUS_LABEL = {"published": "On Google Play", "closed-testing": "Closed testing", "development": "In development"}
+STATUS_LABEL = {"published": "On Google Play", "closed-testing": "Closed testing", "development": "In development",
+                "web-release": "Available on web"}
 
 
-def slot_store(g, L):
+def catalog_status(g):
+    if g["status"] == "development" and g.get("web_release"):
+        return "web-release"
+    return g["status"]
+
+
+def slot_store(g, L, *, detail=False):
     s = g["status"]
     if s == "published":
         return f'<a class="btn btn-primary" href="{L["store"]}" rel="noopener">{ICONS["gplay"]}<span>Google Play</span></a>'
     if s == "closed-testing":
         return f'<a class="btn btn-primary" href="{L["test"]}">{ICONS["flask"]}<span>Play early</span></a>'
+    if g.get("web_release"):
+        if detail:
+            return ""
+        return f'<a class="btn btn-primary" href="{L["page"]}#android">{ICONS["download"]}<span>Android APK</span></a>'
     return f'<span class="btn btn-primary is-off" aria-disabled="true">{ICONS["hammer"]}<span>Coming soon</span></span>'
 
 
 def slot_web(g, L, free):
-    if g["status"] == "development":
+    if g["status"] == "development" and not g.get("web_release"):
         return f'<span class="btn btn-glass is-off web-only" aria-disabled="true">{ICONS["browser"]}<span>Play in browser<small>Soon</small></span></span>'
     return (f'<a class="btn btn-glass web-only" href="{L["play"]}">{ICONS["browser"]}'
             f'<span>Play in browser<small class="only-apple">Full game</small><small class="only-other">First {free} levels</small></span></a>')
@@ -302,7 +313,7 @@ def style_vars(g, i=None):
 
 def card(studio, g, i, free):
     L = links(studio, g)
-    s = g["status"]
+    s = catalog_status(g)
     facts = "".join(f"<li>{e(f)}</li>" for f in g.get("facts", []))
     title = e(g["name"]) if s == "development" else f'<a href="{L["page"]}">{e(g["name"])}</a>'
     return f"""<article class="game reveal" data-status="{s}" data-slug="{e(g['slug'])}" style="{style_vars(g, i)}">
@@ -328,15 +339,17 @@ def games_page(data):
     studio = data["studio"]
     games = data["games"]
     free = data["web"]["free_levels"]
-    count = {s: sum(1 for g in games if g["status"] == s) for s in STATUSES}
+    count = {s: sum(1 for g in games if catalog_status(g) == s) for s in STATUS_LABEL}
     chips = [("all", "All", len(games)), ("published", "On Google Play", count["published"]),
-             ("closed-testing", "Play early", count["closed-testing"]), ("development", "In the works", count["development"])]
+             ("closed-testing", "Play early", count["closed-testing"]), ("web-release", "On web", count["web-release"]),
+             ("development", "In the works", count["development"])]
     chip_html = "".join(
         f'<button type="button" role="tab" class="chip" data-filter="{k}" aria-selected="{"true" if k == "all" else "false"}"'
         f'{" hidden" if n == 0 and k != "all" else ""}>{label}<span>{n}</span></button>'
         for k, label, n in chips)
     stats = []
-    for key, label in (("published", "on Google Play"), ("closed-testing", "in testing"), ("development", "in the works")):
+    for key, label in (("published", "on Google Play"), ("closed-testing", "in testing"),
+                       ("web-release", "on web"), ("development", "in the works")):
         if count[key]:
             stats.append(f'<li><b>{count[key]}</b> {label}</li>')
     cards = "\n".join(card(studio, g, i, free) for i, g in enumerate(games))
@@ -403,7 +416,7 @@ def games_page(data):
 {early}
 <dialog class="sheet" data-sheet aria-labelledby="sheet-title"><div class="sheet-body" data-sheet-body></div></dialog>"""
     public = [{k: g[k] for k in ("slug", "name", "tagline", "blurb", "hint", "status", "dates", "colors", "facts", "shots")}
-              | {"links": links(studio, g)} for g in games]
+              | {"links": links(studio, g), "web_release": g.get("web_release", False)} for g in games]
     page_studio = dict(studio, free_levels=free)
     scripts = f'<script>window.BN_GAMES={json.dumps(public, separators=(",", ":"))};window.BN_STUDIO={json.dumps(page_studio)};</script>'
     return page(studio, "Games · Brainnova Studio", "Every game from Brainnova Studio: play on Google Play, in your browser, or early as a tester.",
@@ -429,10 +442,12 @@ def game_page(data, g, bundle):
     s = g["status"]
     shots = "".join(f'<img src="{e(src)}" alt="" loading="lazy" decoding="async">' for src in g["_shots"])
     facts = "".join(f"<li>{e(f)}</li>" for f in g.get("facts", []))
+    label = STATUS_LABEL[catalog_status(g)]
     apk = ""
     if bundle.get("apk") and s != "published":
-        apk = (f'<a class="gp-apk" href="{e(bundle["apk"]["url"])}" download>{ICONS["download"]}'
-               f'Android APK · v{e(bundle.get("version", ""))} · {bundle["apk"]["mb"]} MB</a>')
+        apk_label = "Android preview APK" if catalog_status(g) == "web-release" else "Android APK"
+        apk = (f'<a class="gp-apk" id="android" href="{e(bundle["apk"]["url"])}" download>{ICONS["download"]}'
+               f'{apk_label} · v{e(bundle.get("version", ""))} · {bundle["apk"]["mb"]} MB</a>')
     docs = []
     if bundle.get("help"):
         docs.append(f'<a class="btn btn-ghost" href="{L["help"]}">How to play</a>')
@@ -446,11 +461,11 @@ def game_page(data, g, bundle):
   <div class="wrap">
     <img class="gp-icon" src="{L['icon']}" alt="" width="168" height="168">
     <div>
-      <span class="badge badge-{s}"><i></i>{STATUS_LABEL[s]}</span>
+      <span class="badge badge-{s}"><i></i>{label}</span>
       <h1>{e(g['name'])}</h1>
       <p class="lede">{e(g['tagline'])}</p>
       <p class="game-date">{date_line(g)}</p>
-      <div class="actions">{slot_store(g, L)}{slot_web(g, L, free)}</div>
+      <div class="actions">{slot_store(g, L, detail=True)}{slot_web(g, L, free)}</div>
       {apk}
     </div>
   </div>
@@ -468,7 +483,7 @@ def game_page(data, g, bundle):
     <div class="gp-links reveal">{''.join(docs)}</div>
   </div>
 </section>"""
-    robots = "noindex" if s == "development" else ""
+    robots = "noindex" if s == "development" and not g.get("web_release") else ""
     extra = f'<meta property="og:image" content="{studio["origin"]}{L["icon"]}">'
     return page(studio, f"{g['name']} · Brainnova Studio", f"{g['name']}: {g['tagline']} {g['blurb']}",
                 L["page"], "games", body, extra_head=extra, robots=robots)
@@ -523,6 +538,8 @@ def test_game_page(data, g):
     L = links(studio, g)
     path = L["test"]
     s = g["status"]
+    if catalog_status(g) == "web-release":
+        return redirect(L["page"])
     if s == "closed-testing":
         main = f"""<div class="handoff only-desktop reveal" data-qr="{e(studio['origin'] + path)}">
   <div class="qr" data-qr-box aria-label="QR code for this page"></div>
@@ -604,7 +621,7 @@ def play_page(data, g, bundle, engines):
         engine = play.get("engine") or engines.get(bundle.get("godot", ""))
     cfg = {
         "studio": studio, "web": data["web"],
-        "game": {k: g[k] for k in ("slug", "name", "tagline", "hint", "status", "package")} | {"links": L},
+        "game": {k: g[k] for k in ("slug", "name", "tagline", "hint", "status", "package")} | {"links": L, "web_release": g.get("web_release", False)},
         "games": [{"slug": o["slug"], "name": o["name"], "status": o["status"], "links": links(studio, o)} for o in data["games"]],
         "build": ({"engine": engine, "pack": play["pack"], "assets": play["assets"], "godot": play["godot"],
                    "config": play.get("config"), "version": bundle.get("version", "")} if play and engine else None),

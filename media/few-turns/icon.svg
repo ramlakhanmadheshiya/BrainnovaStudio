@@ -1,33 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bg" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#FF9A5C"/>
-      <stop offset="0.55" stop-color="#F2733C"/>
-      <stop offset="1" stop-color="#DC4F45"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.88" y2="1">
+      <stop stop-color="#AC96FF"/><stop offset="1" stop-color="#6E52EC"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    <radialGradient id="pip" cx="0.36" cy="0.27" r="0.79">
+      <stop stop-color="#FFF1A0"/><stop offset="0.62" stop-color="#FFCB43"/><stop offset="1" stop-color="#F89B30"/>
     </radialGradient>
   </defs>
-  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
-  <g transform="translate(512 512) scale(0.86) translate(-527 -513)">
-  <!-- start: a ring the orb sets off from -->
-  <circle cx="300" cy="730" r="62" fill="none" stroke="#FFF4E8" stroke-width="22"/>
-  <!-- the way up, dotted -->
-  <g fill="#FFF4E8" opacity="0.75"><circle cx="300" cy="640" r="15"/><circle cx="300" cy="585" r="15"/><circle cx="300" cy="530" r="15"/><circle cx="300" cy="475" r="15"/></g>
-  <!-- the one arrow you laid: it turns the orb right -->
-  <rect x="205" y="235" width="190" height="190" rx="46" fill="#FFF4E8"/>
-  <g fill="none" stroke="#E8603F" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="252" y1="330" x2="348" y2="330"/>
-    <polyline points="308,290 348,330 308,370"/>
-  </g>
-  <g fill="#FFF4E8" opacity="0.75"><circle cx="430" cy="330" r="15"/><circle cx="482" cy="330" r="15"/></g>
-  <!-- the orb, rolling home -->
-  <circle cx="572" cy="330" r="92" fill="url(#glow)"/>
-  <circle cx="572" cy="330" r="44" fill="#FFF4E8"/>
-  <!-- home -->
-  <circle cx="770" cy="330" r="80" fill="none" stroke="#FFF4E8" stroke-width="22"/>
-  <circle cx="770" cy="330" r="24" fill="#FFF4E8"/>
-  </g>
+  <rect width="1024" height="1024" rx="224" fill="url(#sky)"/>
+  <circle cx="506" cy="500" r="355" fill="#D2C4FF" opacity=".40"/>
+  <circle cx="506" cy="500" r="298" fill="#BEACFF" opacity=".52"/>
+  <path d="M145 647h224V372h353v176h129" fill="none" stroke="#EAE2FF" stroke-width="20" stroke-linecap="round" stroke-dasharray="20 28"/>
+  <ellipse cx="532" cy="756" rx="193" ry="46" fill="#4930A4" opacity=".25"/>
+  <circle cx="521" cy="529" r="235" fill="#E6862A"/>
+  <circle cx="513" cy="509" r="232" fill="url(#pip)"/>
+  <path d="M345 412c27-50 78-83 128-90" fill="none" stroke="#FFFCEF" stroke-width="21" stroke-linecap="round"/>
+  <circle cx="334" cy="449" r="11" fill="#FFFCEF"/>
+  <ellipse cx="402" cy="568" rx="25" ry="15" fill="#FF8678"/>
+  <ellipse cx="624" cy="568" rx="25" ry="15" fill="#FF8678"/>
+  <path d="M457 494v35m114-35v35m-85 41q27 35 54 0" fill="none" stroke="#543054" stroke-width="19" stroke-linecap="round"/>
+  <path d="m724 301 13 32 33 13-33 13-13 33-13-33-32-13 32-13zm-434 294 11 25 26 11-26 11-11 26-11-26-26-11 26-11z" fill="#BAFFE8"/>
 </svg>

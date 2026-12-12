@@ -112,9 +112,9 @@
     {
       "slug": "few-turns",
       "name": "Few Turns",
-      "tagline": "A quiet arrow puzzle.",
-      "blurb": "Lay a few arrows, press Go, and watch one orb roll through every red dot and home. Each room gives the fewest turns that can solve it.",
-      "hint": "A few arrows. One run home.",
+      "tagline": "A colorful puzzle with just a few turns.",
+      "blurb": "Place arrows, press Roll, and guide your orb through every dot and home. Across 450 rooms, learn to bank around corners, flip gates, thread portals, and guide two orbs with the same arrows.",
+      "hint": "Place arrows to turn the orb, collect every dot, and roll home.",
       "package": "com.theramlakhan.fewturns",
       "status": "development",
       "dates": {
@@ -123,19 +123,26 @@
         "published": null
       },
       "colors": {
-        "bg": "#2E1B1A",
-        "accent": "#F2733C",
-        "glow": "#FFE2C8"
+        "bg": "#403282",
+        "accent": "#AC96FF",
+        "glow": "#FFDC81"
       },
       "facts": [
-        "360 rooms",
-        "Fewest turns"
+        "450 rooms",
+        "9 chapters",
+        "Light and dark themes"
       ],
-      "shots": [],
+      "shots": [
+        "home.jpg",
+        "path.jpg",
+        "bank.jpg",
+        "pair.jpg"
+      ],
       "aliases": [
         "mirror-lock",
         "mirrorlock"
-      ]
+      ],
+      "web_release": true
     },
     {
       "slug": "snug-fit",
