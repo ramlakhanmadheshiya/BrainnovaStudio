@@ -88,30 +88,6 @@
       ]
     },
     {
-      "slug": "ringburst",
-      "name": "Ringburst",
-      "tagline": "A one-touch hold-and-release arcade.",
-      "blurb": "You are a glowing core and neon shapes creep in from every edge. Hold to grow a ring of light, let go and it bursts outward. Catch a shape right on the ring's edge for a PERFECT.",
-      "hint": "Hold to grow, let go to burst.",
-      "package": "com.theramlakhan.ringburst",
-      "status": "development",
-      "dates": {
-        "started": "2026-10-19",
-        "testing": null,
-        "published": null
-      },
-      "colors": {
-        "bg": "#141A3C",
-        "accent": "#3DF5FF",
-        "glow": "#FF4FA3"
-      },
-      "facts": [
-        "One touch",
-        "Arcade"
-      ],
-      "shots": []
-    },
-    {
       "slug": "few-turns",
       "name": "Few Turns",
       "tagline": "A colorful puzzle with just a few turns.",
